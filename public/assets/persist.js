@@ -108,7 +108,7 @@
   /* ---------- a ticket in progress in the app: { sess, log, hist, view, app, wins, draft }. Closed tickets are never kept. */
   function ticketToJSON(lv) {
     return {
-      sess: sessionToJSON(lv.sess), log: linesOf(lv.log), hist: histOf(lv.hist), view: lv.view === "desk" ? "desk" : "console",
+      sess: sessionToJSON(lv.sess), log: linesOf(lv.log), hist: histOf(lv.hist), view: lv.view === "desk" || lv.view === "remote" ? lv.view : "console",
       app: typeof lv.app === "string" ? lv.app : null, wins: Array.isArray(lv.wins) ? lv.wins.filter((x) => typeof x === "string").slice(0, 12) : [],
       draft: isObj(lv.draft) ? { note: String(lv.draft.note || "").slice(0, 2000), code: String(lv.draft.code || ""), userNote: String(lv.draft.userNote || "").slice(0, 1500) } : null,
     };
@@ -118,7 +118,7 @@
     const sess = sessionFromJSON(sc, snap.sess, lang);
     if (!sess) return null;
     const hist = histOf(snap.hist);
-    return { sess, log: linesOf(snap.log), hist, pos: hist.length, closed: false, result: null, view: snap.view === "desk" ? "desk" : "console",
+    return { sess, log: linesOf(snap.log), hist, pos: hist.length, closed: false, result: null, view: snap.view === "desk" || snap.view === "remote" ? snap.view : "console",
       app: typeof snap.app === "string" ? snap.app : null, wins: Array.isArray(snap.wins) ? snap.wins.filter((x) => typeof x === "string") : [],
       draft: isObj(snap.draft) ? snap.draft : null };
   }

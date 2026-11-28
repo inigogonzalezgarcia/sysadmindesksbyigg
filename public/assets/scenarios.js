@@ -7225,6 +7225,11 @@
     ],
     codes: ["user-guidance", "workaround"],
     desktop: {
+      // v0.26: the tray shows the hotel Wi-Fi without internet until Carlos accepts the portal
+      netKind: "wifi",
+      net: [{ when: { portalAccepted: false }, state: "limited",
+        text: { en: "Atlantico-Guest · No internet, sign-in may be required", es: "Atlantico-Guest · Sin internet, puede que haya que iniciar sesión" } },
+        { text: { en: "Atlantico-Guest · Internet access", es: "Atlantico-Guest · Acceso a internet" } }],
       apps: [
         { id: "wifi", icon: "⇄", title: { en: "Network & internet · Wi-Fi", es: "Red e internet · Wi-Fi" }, look: "Get-NetConnectionProfile",
           fields: [

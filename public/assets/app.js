@@ -542,6 +542,14 @@
     // the desktop: taskbar, full screen and leaving the desk
     pcFull: "Full screen", pcFullExit: "Exit full screen", pcLeave: "Leave the desk", pcWindows: "Open windows", pcClock: (z) => `Time zone: ${z}`,
     pcMin: "Minimise", pcRestore: (x) => `Show ${x}`,
+    // v0.26: the remote session and the desk
+    tabRemote: (h) => `Remote session · ${h}`, pcAtDesk: "At the desk", pcAtDeskX: "you are sitting in front of this machine",
+    pcRemoteOn: "Remote assistance", pcRemoteX: "you see and control the user's screen", pcEndRemote: "End the session",
+    pcRemoteFail: (h) => `Could not connect to ${h}`, pcRemoteFailX: "The machine is offline or has no network, so remote assistance cannot reach it. Go to the desk and work on it in person.",
+    pcCmd: "Command Prompt", pcPs: "Administrator: Windows PowerShell", pcTicket: (x) => `Ticket ${x}`, pcReload: "Reload",
+    pcMaximise: "Maximise", pcRestoreDown: "Restore down", pcClose: "Close", pcSearch: "Search", pcStart: "Start", pcAllApps: "All apps",
+    pcSideHome: "Home", pcNotSecure: "Not secure", pcVolume: "Volume", pcNotif: "Notifications",
+    pcNet: { ok: "Network · Internet access", limited: "Network · No internet access", none: "Not connected" },
     slaDue: (h) => `due ${h}`, slaDueTitle: (z) => `Time zone: ${z} (My account → Preferences)`,
     restored: "Restored after the reload: your console, the devices and the shipments are as you left them.",
     // mail
@@ -579,6 +587,13 @@
     sideFold: "Plegar la barra lateral", sideUnfold: "Desplegar la barra lateral",
     pcFull: "Pantalla completa", pcFullExit: "Salir de pantalla completa", pcLeave: "Salir del puesto", pcWindows: "Ventanas abiertas", pcClock: (z) => `Zona horaria: ${z}`,
     pcMin: "Minimizar", pcRestore: (x) => `Mostrar ${x}`,
+    tabRemote: (h) => `Sesión remota · ${h}`, pcAtDesk: "En el puesto", pcAtDeskX: "estás sentado delante de este equipo",
+    pcRemoteOn: "Asistencia remota", pcRemoteX: "ves y controlas la pantalla del usuario", pcEndRemote: "Terminar la sesión",
+    pcRemoteFail: (h) => `No se pudo conectar con ${h}`, pcRemoteFailX: "El equipo está apagado o sin red, así que la asistencia remota no llega. Ve al puesto y trabaja en él en persona.",
+    pcCmd: "Símbolo del sistema", pcPs: "Administrador: Windows PowerShell", pcTicket: (x) => `Ticket ${x}`, pcReload: "Recargar",
+    pcMaximise: "Maximizar", pcRestoreDown: "Restaurar", pcClose: "Cerrar", pcSearch: "Buscar", pcStart: "Inicio", pcAllApps: "Todas las aplicaciones",
+    pcSideHome: "Inicio", pcNotSecure: "No es seguro", pcVolume: "Volumen", pcNotif: "Notificaciones",
+    pcNet: { ok: "Red · Acceso a internet", limited: "Red · Sin acceso a internet", none: "Sin conexión" },
     slaDue: (h) => `vence a las ${h}`, slaDueTitle: (z) => `Zona horaria: ${z} (Mi cuenta → Preferencias)`,
     restored: "Recuperado tras la recarga: tu consola, los equipos y los envíos están como los dejaste.",
     mFolders: "Carpetas", mCompose: "Redactar", mStar: "Destacar", mUnstar: "Quitar destacado", mArchive: "Archivar", mToInbox: "Mover a la bandeja de entrada",
@@ -1066,6 +1081,7 @@
 
   /* ---------- the signed-in shell: sidebar + view */
   function shell(active) {
+    document.body.classList.remove("at-desk");   // v0.26: leaving a ticket from the desk gives the page its scroll back
     const app = document.getElementById("app");
     app.replaceChildren();
     const open = SCENARIOS.filter(isQueued).length + freeStore().list.filter(FT.isOpen).length;
@@ -1351,48 +1367,55 @@
     const termBox = el("div", { class: "term-box", id: "tour-term" }, term, pc);
     const hasDesk = Boolean(sc.desktop);
     const tabsBox = el("div", { class: "desk-tabs", role: "tablist" });
+    /* v0.26: three ways to work a ticket with a desktop. The console (the remote PowerShell), a remote session (the user's desktop
+       through remote assistance, inside the page) and going to the desk (the same desktop full screen, as if you sat at the machine).
+       On the desktop every tool is a window that moves, resizes, minimises and maximises; the console is one of those windows. */
+    const deskMode = () => lv.view === "desk" || lv.view === "remote";
     function setView(v) {
+      if (v === "desk" && narrow()) v = "remote";   // phones: the desktop stays inside the page
       lv.view = v;
-      term.hidden = v !== "console";
-      pc.hidden = v !== "desk";
-      if (v !== "desk") deskFull(false);
+      lv.startOpen = false;
+      if (v === "console") { deskFull(false); termBox.insertBefore(term, pc); term.hidden = false; }
+      pc.hidden = !deskMode();
+      termBox.classList.toggle("pc-on-desk", v === "desk");
+      document.body.classList.toggle("at-desk", v === "desk");
+      if (deskMode() && !(lv.wins || []).length) { lv.wins = v === "desk" ? ["ticket"] : []; lv.app = lv.wins[0] || null; }
       renderTabs();
-      if (v === "desk") renderDesk(); else if (working() && !lv.closed) input.focus();
+      if (deskMode()) renderDesk(); else if (working() && !lv.closed) input.focus();
       persistLive(id);
     }
-    /* v0.9: full screen for the desk (Fullscreen API on the desk box; where it is not available, the box fills the window) */
-    const isFull = () => document.fullscreenElement === termBox || termBox.classList.contains("pc-max");
+    const narrow = () => Boolean(window.matchMedia && window.matchMedia("(max-width: 900px)").matches);
+    /* full screen (Fullscreen API on the desk box; where it is not available, the box fills the window) */
+    const isFull = () => document.fullscreenElement === termBox;
     function deskFull(on) {
-      if (on) {
-        if (termBox.requestFullscreen && document.fullscreenEnabled) termBox.requestFullscreen().then(() => renderDesk()).catch(() => { termBox.classList.add("pc-max"); renderDesk(); });
-        else { termBox.classList.add("pc-max"); renderDesk(); }
-      } else {
-        termBox.classList.remove("pc-max");
-        if (document.fullscreenElement === termBox && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      }
+      if (on) { if (termBox.requestFullscreen && document.fullscreenEnabled) termBox.requestFullscreen().then(() => renderDesk()).catch(() => {}); }
+      else if (document.fullscreenElement === termBox && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     }
-    fsHandler = () => { if (!document.fullscreenElement) termBox.classList.remove("pc-max"); renderDesk(); };
+    fsHandler = () => renderDesk();
     function leaveDesk() { deskFull(false); setView("console"); const tb = tabsBox.querySelector(".qtab"); if (tb) tb.focus(); }
     function renderTabs() {
       if (!hasDesk) return;
-      const tab = (k, text) => el("button", { type: "button", role: "tab", class: "qtab" + ((lv.view || "console") === k ? " on" : ""), "aria-selected": (lv.view || "console") === k ? "true" : "false",
-        onclick: () => setView(k) }, text);
-      tabsBox.replaceChildren(el("div", { class: "qtabs" }, tab("console", ">_ " + L().tabConsole), tab("desk", "▣ " + L().tabDesk(sc.machine.host))));
+      const v = lv.view || "console";
+      const tab = (k, glyph, text) => el("button", { type: "button", role: "tab", class: "qtab" + (v === k ? " on" : ""), "aria-selected": v === k ? "true" : "false", id: "dtab-" + k,
+        onclick: () => setView(k) }, el("span", { "aria-hidden": "true", text: glyph + " " }), text);
+      tabsBox.replaceChildren(el("div", { class: "qtabs" }, tab("console", ">_", L().tabConsole), tab("remote", "⇆", L().tabRemote(sc.machine.host)),
+        narrow() ? null : tab("desk", "▣", L().tabDesk(sc.machine.host))));
     }
     function deskSay(appId, r) {
       lv.deskMsg = { app: appId, lines: r.lines.filter((l) => ["say", "err", "ok", "event"].includes(l.kind)) };
     }
-    function openApp(id) {
-      if (!working() || lv.closed) return;
-      lv.wins = (lv.wins || []).filter((x) => x !== id).concat(id);   // v0.9: the taskbar's open windows
-      lv.app = id;
+    function raise(w) { lv.wins = (lv.wins || []).filter((x) => x !== w).concat(w); lv.min = (lv.min || []).filter((x) => x !== w); lv.app = w; }
+    function openApp(wid) {
+      lv.startOpen = false;
+      raise(wid);
       lv.deskMsg = null;
-      const r = id === "log" ? null : E.deskOpen(sess, id);
+      const r = ["log", "term", "ticket"].includes(wid) || !working() || lv.closed ? null : E.deskOpen(sess, wid);
       if (r) {
-        const app = E.desktop(sess).apps.find((a) => a.id === id);
+        const app = E.desktop(sess).apps.find((a) => a.id === wid);
         print(`${L().deskRan} ${app.title} → ${r.command}`, "dim");
         after(r);
       } else renderDesk();
+      persistLive(id);
     }
     function deskAction(appId, x) {
       if (!working() || lv.closed) return;
@@ -1402,59 +1425,206 @@
       deskSay(appId, r);
       after(r);
     }
+    function closeWin(w) {
+      lv.wins = (lv.wins || []).filter((x) => x !== w); lv.min = (lv.min || []).filter((x) => x !== w);
+      lv.app = [...lv.wins].reverse().find((x) => !(lv.min || []).includes(x)) || null;
+      renderDesk(); persistLive(id);
+    }
+    function minWin(w) {
+      lv.min = (lv.min || []).filter((x) => x !== w).concat(w);
+      lv.app = [...(lv.wins || [])].reverse().find((x) => !lv.min.includes(x)) || null;
+      renderDesk();
+    }
+    function toggleMax(w) { lv.max = (lv.max || []).includes(w) ? lv.max.filter((x) => x !== w) : (lv.max || []).concat(w); renderDesk(); }
+    // the stacking order changes without a new render, so a window being dragged keeps its pointer
+    function restack() {
+      const vis = (lv.wins || []).filter((w) => !(lv.min || []).includes(w));
+      pc.querySelectorAll(".pcw").forEach((n) => { const w = n.dataset.win; n.style.zIndex = String(10 + vis.indexOf(w)); n.classList.toggle("on", w === lv.app); });
+      pc.querySelectorAll(".pc-task").forEach((n) => { const on = n.dataset.win === lv.app; n.classList.toggle("on", on); n.setAttribute("aria-pressed", on ? "true" : "false"); });
+    }
+    const SIZES = { term: [700, 400], ticket: [380, 380], log: [640, 400] };
+    function geo(w, area, k) {
+      lv.geo = lv.geo || {};
+      if (!lv.geo[w]) {
+        const [gw, gh] = SIZES[w] || (w === "browser" || /browser|portal/.test(w) ? [760, 440] : [580, 420]);
+        const W0 = area.w, H0 = area.h;
+        const ww = Math.min(gw, W0 - 120), hh = Math.min(gh, H0 - 40);
+        const x = w === "ticket" ? Math.max(110, W0 - ww - 24) : Math.min(120 + 34 * k, Math.max(110, W0 - ww - 16));
+        const y = w === "ticket" ? 20 : Math.min(18 + 30 * k, Math.max(10, H0 - hh - 10));
+        lv.geo[w] = { x, y, w: ww, h: hh };
+      }
+      return lv.geo[w];
+    }
+    function drag(ev, w, node, mode) {
+      if (ev.button !== 0 || (lv.max || []).includes(w) || narrow()) return;
+      if (mode === "move" && ev.target.closest("button")) return;
+      ev.preventDefault();
+      const g = lv.geo[w], sx = ev.clientX, sy = ev.clientY, o = { ...g };
+      const box = node.parentElement.getBoundingClientRect();
+      const mv = (e) => {
+        if (mode === "move") {
+          g.x = Math.max(-o.w + 80, Math.min(box.width - 80, o.x + e.clientX - sx)); g.y = Math.max(0, Math.min(box.height - 36, o.y + e.clientY - sy));
+          node.style.left = g.x + "px"; node.style.top = g.y + "px";
+        } else {
+          g.w = Math.max(300, o.w + e.clientX - sx); g.h = Math.max(180, o.h + e.clientY - sy);
+          node.style.width = g.w + "px"; node.style.height = g.h + "px";
+        }
+      };
+      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    }
+    const NS = "http://www.w3.org/2000/svg";
+    function svg(d, cls) {
+      const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", cls || "pc-svg");
+      d.split("|").forEach((p) => { const path = document.createElementNS(NS, "path"); path.setAttribute("d", p); s.append(path); });
+      return s;
+    }
+    const ICON = {
+      net: "M4 5h16v10H4z|M9 19h6|M12 15v4", wifi: "M2 9a15 15 0 0 1 20 0|M5 12.5a10 10 0 0 1 14 0|M8.5 16a5 5 0 0 1 7 0|M12 19.5h.01",
+      vol: "M4 10v4h4l5 4V6L8 10z|M16 9a4 4 0 0 1 0 6|M18.5 6.5a8 8 0 0 1 0 11", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4z|M10 20a2 2 0 0 0 4 0",
+      search: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z|M15.5 15.5L20 20", lock: "M7 11V8a5 5 0 0 1 10 0v3|M5 11h14v9H5z",
+      reload: "M19 8a8 8 0 1 0 1 5|M20 3v5h-5", back: "M15 6l-6 6 6 6", fwd: "M9 6l6 6-6 6",
+    };
+    function deskDate() {
+      try { return new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { timeZone: zone(), day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date()); }
+      catch (e) { return ""; }
+    }
     function renderDesk() {
-      if (!hasDesk || pc.hidden) return;
+      if (!hasDesk || !deskMode()) return;
       const d = E.desktop(sess);
-      const app = lv.app === "log" ? "log" : d.apps.find((a) => a.id === lv.app) || null;
-      const icon = (glyph, title, on, fn) => el("button", { type: "button", class: "pc-icon" + (on ? " on" : ""), onclick: fn },
-        el("span", { class: "pc-glyph", "aria-hidden": "true", text: glyph }), el("span", { text: title }));
-      const icons = el("div", { class: "pc-icons" }, d.apps.map((a) => icon(a.icon, a.title, app === a, () => openApp(a.id))),
-        icon("≡", L().evTitle, app === "log", () => openApp("log")), icon(">_", L().terminal, false, () => setView("console")));
-      let win = null;
-      if (app) {
-        const title = app === "log" ? L().evTitle : app.title;
-        let body;
-        if (app === "log") {
+      const mode = lv.view;
+      const who = sc.machine.domain + "\\" + sc.machine.user;
+      const full = isFull();
+      const strip = el("div", { class: "pc-strip" },
+        el("p", { class: "pc-where" }, el("b", { text: mode === "desk" ? L().pcAtDesk : L().pcRemoteOn }), " · " + d.host + " · " + who,
+          el("span", { class: "pc-where-x", text: " — " + (mode === "desk" ? L().pcAtDeskX : L().pcRemoteX) })),
+        el("span", { class: "pc-strip-btns" },
+          mode === "desk" ? el("button", { type: "button", class: "pc-strip-btn", id: "pc-full", "aria-pressed": full ? "true" : "false", onclick: () => deskFull(!isFull()) }, full ? L().pcFullExit : L().pcFull) : null,
+          el("button", { type: "button", class: "pc-strip-btn", id: "pc-leave", onclick: leaveDesk }, mode === "desk" ? L().pcLeave : L().pcEndRemote)));
+      // a remote session needs the machine online; when it is not, going to the desk is the way in
+      if (mode === "remote" && !d.remote.ok) {
+        term.remove();
+        pc.replaceChildren(strip, el("div", { class: "pc-fail", role: "alert" },
+          el("div", { class: "pc-fail-card" }, el("p", { class: "pc-fail-h", text: L().pcRemoteFail(d.host) }), el("p", { text: d.remote.text || L().pcRemoteFailX }),
+            narrow() ? null : el("button", { type: "button", class: "btn", id: "pc-go-desk", onclick: () => setView("desk") }, L().tabDesk(d.host)))));
+        return;
+      }
+      const shellName = sc.machine.shell === "cmd" ? L().pcCmd : L().pcPs;
+      const meta = (w) => {
+        if (w === "term") return { title: shellName, glyph: ">_" };
+        if (w === "log") return { title: L().evTitle, glyph: "≡" };
+        if (w === "ticket") return { title: L().pcTicket(sc.ticket.id), glyph: "✎" };
+        const a = d.apps.find((x) => x.id === w);
+        return a ? { title: a.title, glyph: a.icon, app: a } : null;
+      };
+      lv.wins = (lv.wins || []).filter((w) => meta(w));
+      lv.min = (lv.min || []).filter((w) => lv.wins.includes(w));
+      const launch = [...d.apps.map((a) => a.id), "log", "term", "ticket"];
+      // the desktop
+      const icons = el("div", { class: "pc-icons" }, launch.map((w) => { const m = meta(w);
+        return el("button", { type: "button", class: "pc-icon", "data-app": w, ondblclick: () => openApp(w), onclick: (ev) => { if (ev.detail === 0 || narrow()) openApp(w); else { pc.querySelectorAll(".pc-icon.sel").forEach((n) => n.classList.remove("sel")); ev.currentTarget.classList.add("sel"); } } },
+          el("span", { class: "pc-glyph", "aria-hidden": "true", text: m.glyph }), el("span", { class: "pc-icon-t", text: m.title })); }));
+      const desktopArea = el("div", { class: "pc-screen", onpointerdown: (ev) => { if (ev.target === desktopArea && lv.startOpen) { lv.startOpen = false; renderDesk(); } } }, icons);
+      pc.replaceChildren(strip, desktopArea);
+      const rect = desktopArea.getBoundingClientRect();
+      const area = { w: Math.max(rect.width, 640), h: Math.max(rect.height, 420) };
+      const vis = lv.wins.filter((w) => !lv.min.includes(w));
+      lv.wins.forEach((w, k) => {
+        const m = meta(w);
+        const g = geo(w, area, k);
+        let body, cls = "";
+        if (w === "term") { body = term; cls = "pcw-term"; term.hidden = false; }
+        else if (w === "ticket") {
+          cls = "pcw-ticket";
+          body = el("div", {}, el("p", { class: "pcw-tk-id", text: sc.ticket.id + " · " + sc.ticket.priority + " · " + sc.ticket.from }),
+            el("p", { class: "pcw-tk-s", text: t(sc.ticket.subject, lang) }), el("p", { class: "pcw-tk-b", text: t(sc.ticket.body, lang) }),
+            el("div", { class: "acts" },
+              el("button", { type: "button", class: "btn ghost sm", disabled: !working() || lv.closed, onclick: () => { raise("term"); renderDesk(); exec("hint"); input.focus(); } }, L().hint),
+              el("button", { type: "button", class: "btn ghost sm", onclick: () => openApp("term") }, shellName)));
+        } else if (w === "log") {
+          cls = "pcw-log";
           body = d.log.length ? el("ul", { class: "ev" }, d.log.map((e) => el("li", { class: "ev-" + e.level },
             el("p", { class: "ev-head" }, el("span", { class: "ev-lvl", text: L().lvlNames[e.level] }), el("span", { text: e.time }),
               el("span", { text: L().evSource + ": " + e.source }), el("span", { text: L().evId + ": " + e.id })), el("p", { text: e.text }))))
             : el("p", { class: "sub", text: d.logNote });
           if (d.log.length && d.logNote) body = el("div", {}, body, el("p", { class: "sub", text: d.logNote }));
         } else {
+          const app = m.app;
           const acts = app.actions.filter((x) => x.enabled);
-          const msg = lv.deskMsg && lv.deskMsg.app === app.id && lv.deskMsg.lines.length ? el("div", { class: "pc-msg" }, lv.deskMsg.lines.map((l) => el("p", { class: "line " + l.kind, text: l.text }))) : null;
-          body = el("div", {},
-            app.page ? el("div", { class: "pc-page" }, el("div", { class: "pc-url", text: app.page.url }),
-              el("div", { class: "pc-site " + app.page.tone }, el("h3", { text: app.page.title }), el("p", { text: app.page.text }))) : null,
-            app.fields.length ? fieldsDl(app.fields) : null,
-            acts.length && !lv.closed && working() ? el("div", { class: "acts" }, acts.map((x) => el("button", { type: "button", class: "btn ghost sm", text: x.label, onclick: () => deskAction(app.id, x) }))) : null,
-            msg,
-            app.look ? el("p", { class: "pc-eq" }, el("span", { text: L().equivalent + " " }), el("code", { text: app.look })) : null);
+          const msg = lv.deskMsg && lv.deskMsg.app === app.id && lv.deskMsg.lines.length ? el("div", { class: "pc-msg", role: "status" }, lv.deskMsg.lines.map((l) => el("p", { class: "line " + l.kind, text: l.text }))) : null;
+          const actRow = acts.length && !lv.closed && working() ? el("div", { class: "acts" }, acts.map((x) => el("button", { type: "button", class: "btn sm", text: x.label, onclick: () => deskAction(app.id, x) }))) : null;
+          const eq = app.look ? el("p", { class: "pc-eq" }, el("span", { text: L().equivalent + " " }), el("code", { text: app.look })) : null;
+          if (app.page) {
+            cls = "pcw-web";
+            const reload = app.actions.find((x) => x.enabled && /reload|recarg|refresh/i.test(x.id + " " + x.label));
+            body = el("div", { class: "web" },
+              el("div", { class: "web-tabs" }, el("span", { class: "web-tab", text: app.page.title })),
+              el("div", { class: "web-bar" }, el("span", { class: "web-nav" }, svg(ICON.back), svg(ICON.fwd)),
+                el("button", { type: "button", class: "web-reload", "aria-label": reload ? reload.label : L().pcReload, disabled: !reload || !working() || lv.closed, onclick: () => reload && deskAction(app.id, reload) }, svg(ICON.reload)),
+                el("span", { class: "web-url" }, /^https:/.test(app.page.url) ? svg(ICON.lock, "pc-svg sm") : el("span", { class: "web-insecure", text: L().pcNotSecure }), el("span", { text: app.page.url }))),
+              el("div", { class: "web-page " + app.page.tone },
+                app.page.tone === "bad" && !acts.some((x) => x !== reload) ? el("div", { class: "web-err-ico", "aria-hidden": "true" }) : null,
+                el("h3", { text: app.page.title }), el("p", { text: app.page.text }),
+                app.fields.length ? fieldsDl(app.fields) : null,
+                actRow && acts.some((x) => x !== reload) ? el("div", { class: "acts" }, acts.filter((x) => x !== reload).map((x) => el("button", { type: "button", class: "btn sm", text: x.label, onclick: () => deskAction(app.id, x) }))) : null,
+                msg),
+              eq);
+          } else {
+            cls = "pcw-app";
+            body = el("div", { class: "pcw-cols" },
+              el("nav", { class: "pcw-side", "aria-hidden": "true" }, el("span", { class: "on", text: app.title }), el("span", { text: L().pcSideHome })),
+              el("div", { class: "pcw-main" }, el("h3", { text: app.title }), app.fields.length ? fieldsDl(app.fields) : null, actRow, msg, eq));
+          }
         }
-        win = el("div", { class: "pc-win", role: "dialog", "aria-label": title },
-          el("div", { class: "pc-title" }, el("span", { text: title }), el("span", { class: "pc-title-btns" },
-            el("button", { type: "button", class: "pc-x pc-min", "aria-label": L().pcMin, title: L().pcMin, text: "–", onclick: () => { lv.app = null; renderDesk(); persistLive(id); } }),
-            el("button", { type: "button", class: "pc-x", "aria-label": L().accCancel, title: L().accCancel, text: "×", onclick: () => {
-              lv.wins = (lv.wins || []).filter((x) => x !== (app === "log" ? "log" : app.id)); lv.app = lv.wins[lv.wins.length - 1] || null; renderDesk(); persistLive(id); } }))),
-          el("div", { class: "pc-body" }, body));
+        const max = (lv.max || []).includes(w);
+        const node = el("section", { class: "pcw " + cls + (w === lv.app ? " on" : "") + (max ? " max" : ""), role: "dialog", "aria-label": m.title, "data-win": w,
+          hidden: lv.min.includes(w), onpointerdown: () => { if (lv.app !== w) { raise(w); restack(); if (w === "term" && working()) input.focus(); } } },
+          el("header", { class: "pcw-bar", ondblclick: (ev) => { if (!ev.target.closest("button")) toggleMax(w); } },
+            el("span", { class: "pcw-ico", "aria-hidden": "true", text: m.glyph }), el("span", { class: "pcw-t", text: m.title }),
+            el("span", { class: "pcw-btns" },
+              el("button", { type: "button", class: "pcw-b", "aria-label": L().pcMin, title: L().pcMin, onclick: () => minWin(w) }, "–"),
+              el("button", { type: "button", class: "pcw-b", "aria-label": max ? L().pcRestoreDown : L().pcMaximise, title: max ? L().pcRestoreDown : L().pcMaximise, onclick: () => toggleMax(w) }, max ? "❐" : "□"),
+              el("button", { type: "button", class: "pcw-b pcw-x", "aria-label": L().pcClose, title: L().pcClose, onclick: () => closeWin(w) }, "×"))),
+          el("div", { class: "pcw-body" }, body),
+          el("span", { class: "pcw-grip", "aria-hidden": "true" }));
+        node.style.left = g.x + "px"; node.style.top = g.y + "px"; node.style.width = g.w + "px"; node.style.height = g.h + "px";
+        node.style.zIndex = String(10 + Math.max(0, vis.indexOf(w)));
+        node.querySelector(".pcw-bar").addEventListener("pointerdown", (ev) => drag(ev, w, node, "move"));
+        node.querySelector(".pcw-grip").addEventListener("pointerdown", (ev) => drag(ev, w, node, "size"));
+        desktopArea.append(node);
+      });
+      if (!lv.wins.includes("term")) term.remove();
+      // the start menu: search, every tool on this machine, who is signed in
+      if (lv.startOpen) {
+        const q = el("input", { type: "search", class: "pc-start-q", placeholder: L().pcSearch, "aria-label": L().pcSearch });
+        const list = el("ul", { class: "pc-start-list" });
+        const fill = () => list.replaceChildren(...launch.filter((w) => meta(w).title.toLowerCase().includes(q.value.trim().toLowerCase())).map((w) =>
+          el("li", {}, el("button", { type: "button", onclick: () => openApp(w) }, el("span", { class: "pc-glyph sm", "aria-hidden": "true", text: meta(w).glyph }), meta(w).title))));
+        q.addEventListener("input", fill);
+        q.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { const b = list.querySelector("button"); if (b) b.click(); } if (ev.key === "Escape") { lv.startOpen = false; renderDesk(); } });
+        fill();
+        desktopArea.append(el("div", { class: "pc-start", role: "dialog", "aria-label": L().pcStart }, q, el("p", { class: "pc-start-h", text: L().pcAllApps }), list,
+          el("div", { class: "pc-start-foot" }, el("span", { class: "pc-user" }, el("span", { class: "pc-av", "aria-hidden": "true", text: (sc.machine.user[0] || "?").toUpperCase() }), who),
+            el("button", { type: "button", class: "pc-strip-btn", onclick: leaveDesk }, mode === "desk" ? L().pcLeave : L().pcEndRemote))));
+        setTimeout(() => q.focus(), 0);
       }
-      // v0.9: the taskbar: the open windows (the active one pressed), full screen, leaving the desk and a clock in the chosen time zone
-      const winTitle = (w) => (w === "log" ? L().evTitle : (d.apps.find((a) => a.id === w) || {}).title || w);
-      lv.wins = (lv.wins || []).filter((w) => w === "log" || d.apps.some((a) => a.id === w));
-      if (app && !lv.wins.includes(app === "log" ? "log" : app.id)) lv.wins.push(app === "log" ? "log" : app.id);
-      const activeId = app ? (app === "log" ? "log" : app.id) : null;
-      const full = isFull();
-      pc.replaceChildren(el("div", { class: "pc-screen" }, icons, win),
-        el("div", { class: "pc-bar", role: "toolbar", "aria-label": L().pcWindows },
-          el("span", { class: "pc-brand", text: ">_ " + d.host }),
-          el("span", { class: "pc-tasks", role: "group", "aria-label": L().pcWindows }, lv.wins.map((w) => el("button", { type: "button", class: "pc-task" + (w === activeId ? " on" : ""),
-            "aria-pressed": w === activeId ? "true" : "false", title: w === activeId ? L().pcMin : L().pcRestore(winTitle(w)), "data-win": w,
-            onclick: () => { lv.app = w === activeId ? null : w; lv.deskMsg = null; renderDesk(); persistLive(id); } }, winTitle(w)))),
-          el("span", { class: "pc-user", text: sc.machine.domain + "\\" + sc.machine.user }),
-          el("button", { type: "button", class: "pc-bar-btn", id: "pc-full", "aria-pressed": full ? "true" : "false", onclick: () => deskFull(!isFull()) },
-            el("span", { "aria-hidden": "true", text: full ? "⤡ " : "⤢ " }), full ? L().pcFullExit : L().pcFull),
-          el("button", { type: "button", class: "pc-bar-btn", id: "pc-leave", onclick: leaveDesk }, el("span", { "aria-hidden": "true", text: "⏻ " }), L().pcLeave),
-          el("span", { class: "pc-clock", "data-clock": "", title: L().pcClock(zone()), text: clock() })));
+      // the taskbar: start, search, the open windows, the tray (network, volume, clock)
+      const netTxt = d.net.text || L().pcNet[d.net.state] || L().pcNet.ok;
+      const taskbar = el("div", { class: "pc-bar", role: "toolbar", "aria-label": L().pcWindows },
+        el("button", { type: "button", class: "pc-startbtn" + (lv.startOpen ? " on" : ""), "aria-label": L().pcStart, title: L().pcStart, "aria-expanded": lv.startOpen ? "true" : "false",
+          onclick: () => { lv.startOpen = !lv.startOpen; renderDesk(); } }, el("span", { class: "pc-logo", "aria-hidden": "true" })),
+        el("button", { type: "button", class: "pc-tb-ico", "aria-label": L().pcSearch, title: L().pcSearch, onclick: () => { lv.startOpen = true; renderDesk(); } }, svg(ICON.search)),
+        el("span", { class: "pc-tasks", role: "group", "aria-label": L().pcWindows }, lv.wins.map((w) => { const on = w === lv.app && !lv.min.includes(w);
+          return el("button", { type: "button", class: "pc-task" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", title: meta(w).title, "data-win": w,
+            onclick: () => { if (on) minWin(w); else { raise(w); renderDesk(); if (w === "term" && working()) input.focus(); } } },
+            el("span", { class: "pc-glyph sm", "aria-hidden": "true", text: meta(w).glyph }), el("span", { class: "pc-task-t", text: meta(w).title })); })),
+        el("span", { class: "pc-tray" },
+          el("span", { class: "pc-net pc-net-" + d.net.state, title: netTxt, role: "img", "aria-label": netTxt }, svg(d.net.kind === "wifi" ? ICON.wifi : ICON.net), d.net.state === "ok" ? null : el("span", { class: "pc-net-x", "aria-hidden": "true", text: d.net.state === "none" ? "×" : "!" })),
+          el("span", { title: L().pcVolume, role: "img", "aria-label": L().pcVolume }, svg(ICON.vol)),
+          el("span", { class: "pc-clockbox", title: L().pcClock(zone()) }, el("span", { class: "pc-clock", "data-clock": "", text: clock() }), el("span", { class: "pc-date", text: deskDate() })),
+          el("span", { title: L().pcNotif, role: "img", "aria-label": L().pcNotif }, svg(ICON.bell))));
+      pc.append(taskbar);
+      if (lv.app === "term" && working() && !lv.closed && lv.wins.includes("term") && !lv.min.includes("term")) setTimeout(() => input.focus(), 0);
     }
     const stagesList = el("ul", { class: "stages" });
     const assetBox = el("div");

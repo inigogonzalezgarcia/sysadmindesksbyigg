@@ -455,7 +455,12 @@
       }),
       log: (d.log || []).filter((e) => when(e.when, sess.state, false)).map((e) => ({ level: e.level, time: e.time, source: e.source, id: e.id, text: t(e.text, lang) })),
       logNote: t(d.logNote, lang),
+      // v0.26: the tray's network icon and whether a remote session reaches the machine; both follow the state, the first
+      // entry whose `when` matches wins, and with no entry the machine is online and reachable
+      net: (() => { const n = first(d.net); return { state: n ? n.state || "ok" : "ok", text: n && n.text ? t(n.text, lang) : null, kind: d.netKind || "wired" }; })(),
+      remote: (() => { const r = first(d.remote); return { ok: r ? r.ok !== false : true, text: r && r.text ? t(r.text, lang) : null }; })(),
     };
+    function first(list) { return (list || []).find((x) => when(x.when, sess.state, false)) || null; }
   }
   // opening an app runs what you would type to see the same thing (ipconfig /all for the network settings...)
   function deskOpen(sess, appId) {

@@ -305,3 +305,19 @@ test("Contoso is a group of divisions, and everything in the world says its divi
   Object.values(N.createNet().devices).forEach((d) => add(d.mgmt, d.id));
 });
 
+
+test("v0.26: the desktop's tray and remote session follow the state, and default to online and reachable", () => {
+  const base = SCENARIOS.find((s) => s.id === "dns-intranet");
+  const plain = E.desktop(E.createSession(base, "en"));
+  assert.deepEqual(plain.net, { state: "ok", text: null, kind: "wired" });
+  assert.deepEqual(plain.remote, { ok: true, text: null });
+  const sc = { ...base, desktop: { ...base.desktop,
+    net: [{ when: { dnsStatic: true }, state: "limited", text: { en: "No internet", es: "Sin internet" } }],
+    remote: [{ when: { dnsStatic: true }, ok: false, text: { en: "Offline", es: "Sin red" } }] } };
+  const sess = E.createSession(sc, "es");
+  assert.deepEqual(E.desktop(sess).net, { state: "limited", text: "Sin internet", kind: "wired" });
+  assert.deepEqual(E.desktop(sess).remote, { ok: false, text: "Sin red" });
+  sess.state.dnsStatic = false;
+  assert.equal(E.desktop(sess).net.state, "ok");
+  assert.equal(E.desktop(sess).remote.ok, true);
+});
