@@ -550,6 +550,8 @@
     pcMaximise: "Maximise", pcRestoreDown: "Restore down", pcClose: "Close", pcSearch: "Search", pcStart: "Start", pcAllApps: "All apps",
     pcSideHome: "Home", pcNotSecure: "Not secure", pcVolume: "Volume", pcNotif: "Notifications",
     pcNet: { ok: "Network · Internet access", limited: "Network · No internet access", none: "Not connected" },
+    pcLocalConsole: "The user's command prompt", pcLocalLocked: "Assign the ticket to yourself to work on this PC.", pcPsUser: "Windows PowerShell",
+    pcCmdBanner: ["Microsoft Windows [Version 10.0.22631.4460]", "(c) Microsoft Corporation. All rights reserved."], pcPhysical: "At the desk ▾",
     slaDue: (h) => `due ${h}`, slaDueTitle: (z) => `Time zone: ${z} (My account → Preferences)`,
     restored: "Restored after the reload: your console, the devices and the shipments are as you left them.",
     // mail
@@ -594,6 +596,8 @@
     pcMaximise: "Maximizar", pcRestoreDown: "Restaurar", pcClose: "Cerrar", pcSearch: "Buscar", pcStart: "Inicio", pcAllApps: "Todas las aplicaciones",
     pcSideHome: "Inicio", pcNotSecure: "No es seguro", pcVolume: "Volumen", pcNotif: "Notificaciones",
     pcNet: { ok: "Red · Acceso a internet", limited: "Red · Sin acceso a internet", none: "Sin conexión" },
+    pcLocalConsole: "El símbolo del sistema del usuario", pcLocalLocked: "Asígnate el ticket para trabajar en este PC.", pcPsUser: "Windows PowerShell",
+    pcCmdBanner: ["Microsoft Windows [Versión 10.0.22631.4460]", "(c) Microsoft Corporation. Todos los derechos reservados."], pcPhysical: "En la mesa ▾",
     slaDue: (h) => `vence a las ${h}`, slaDueTitle: (z) => `Zona horaria: ${z} (Mi cuenta → Preferencias)`,
     restored: "Recuperado tras la recarga: tu consola, los equipos y los envíos están como los dejaste.",
     mFolders: "Carpetas", mCompose: "Redactar", mStar: "Destacar", mUnstar: "Quitar destacado", mArchive: "Archivar", mToInbox: "Mover a la bandeja de entrada",
@@ -1367,6 +1371,36 @@
     const termBox = el("div", { class: "term-box", id: "tour-term" }, term, pc);
     const hasDesk = Boolean(sc.desktop);
     const tabsBox = el("div", { class: "desk-tabs", role: "tablist" });
+    /* v0.27: the user's own command prompt, when the desktop is another machine than the console's (desktop.local) */
+    const lout = el("div", { class: "out", "aria-live": "polite" });
+    const linput = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": L().pcLocalConsole });
+    const lps = el("span", { class: "ps" });
+    const lterm = el("div", { class: "term", onclick: () => { if (!window.getSelection().toString()) linput.focus(); } }, lout,
+      el("form", { onsubmit: (ev) => { ev.preventDefault(); lexec(linput.value); linput.value = ""; } }, lps, linput));
+    function lprint(text, kind) { lout.append(el("div", { class: "line " + (kind || "out"), text })); }
+    function lexec(cmd) {
+      if (!cmd.trim()) return;
+      const dd = E.desktop(sess);
+      lprint(dd.local.prompt + cmd, "cmd");
+      if (!working() || lv.closed) { lprint(L().pcLocalLocked, "dim"); return; }
+      const r = E.deskRun(sess, cmd);
+      if (r.clear) lout.replaceChildren();
+      r.lines.forEach((l) => lprint(l.text, l.kind));
+      print(`[${dd.host}] ${cmd}`, "dim");
+      after(Object.assign({}, r, { clear: false, lines: r.lines.filter((l) => l.kind === "ok") }));
+      lterm.scrollTop = lterm.scrollHeight;
+    }
+    function phys(x) {
+      if (!working() || lv.closed) return;
+      const r = E.deskPhys(sess, x.id);
+      lv.physOpen = false;
+      if (!r) { renderDesk(); return; }
+      print(`${L().deskRan} ${x.label} → ${r.command}`, "dim");
+      const shown = r.note ? [{ kind: "note", text: r.note }].concat(r.lines.filter((l) => l.kind !== "out" && l.text && l.kind !== "dim"))
+        : r.lines.filter((l) => l.text && l.kind !== "dim").map((l) => ({ kind: l.kind, text: l.text.replace(/^\[[^\]]+\]\s*/, "") }));
+      lv.toast = { title: x.label, lines: shown };
+      after(r);
+    }
     /* v0.26: three ways to work a ticket with a desktop. The console (the remote PowerShell), a remote session (the user's desktop
        through remote assistance, inside the page) and going to the desk (the same desktop full screen, as if you sat at the machine).
        On the desktop every tool is a window that moves, resizes, minimises and maximises; the console is one of those windows. */
@@ -1374,7 +1408,7 @@
     function setView(v) {
       if (v === "desk" && narrow()) v = "remote";   // phones: the desktop stays inside the page
       lv.view = v;
-      lv.startOpen = false;
+      lv.startOpen = false; lv.physOpen = false; lv.toast = null;
       if (v === "console") { deskFull(false); termBox.insertBefore(term, pc); term.hidden = false; }
       pc.hidden = !deskMode();
       termBox.classList.toggle("pc-on-desk", v === "desk");
@@ -1398,8 +1432,9 @@
       const v = lv.view || "console";
       const tab = (k, glyph, text) => el("button", { type: "button", role: "tab", class: "qtab" + (v === k ? " on" : ""), "aria-selected": v === k ? "true" : "false", id: "dtab-" + k,
         onclick: () => setView(k) }, el("span", { "aria-hidden": "true", text: glyph + " " }), text);
-      tabsBox.replaceChildren(el("div", { class: "qtabs" }, tab("console", ">_", L().tabConsole), tab("remote", "⇆", L().tabRemote(sc.machine.host)),
-        narrow() ? null : tab("desk", "▣", L().tabDesk(sc.machine.host))));
+      const host = E.desktop(sess).host;
+      tabsBox.replaceChildren(el("div", { class: "qtabs" }, tab("console", ">_", L().tabConsole), tab("remote", "⇆", L().tabRemote(host)),
+        narrow() ? null : tab("desk", "▣", L().tabDesk(host))));
     }
     function deskSay(appId, r) {
       lv.deskMsg = { app: appId, lines: r.lines.filter((l) => ["say", "err", "ok", "event"].includes(l.kind)) };
@@ -1443,14 +1478,15 @@
       pc.querySelectorAll(".pc-task").forEach((n) => { const on = n.dataset.win === lv.app; n.classList.toggle("on", on); n.setAttribute("aria-pressed", on ? "true" : "false"); });
     }
     const SIZES = { term: [700, 400], ticket: [380, 380], log: [640, 400] };
-    function geo(w, area, k) {
+    function geo(w0, area, k) {
       lv.geo = lv.geo || {};
+      const w = lv.view + ":" + w0;   // the full-screen desk and the remote window in the page keep their own layouts
       if (!lv.geo[w]) {
-        const [gw, gh] = SIZES[w] || (w === "browser" || /browser|portal/.test(w) ? [760, 440] : [580, 420]);
+        const [gw, gh] = SIZES[w0] || (/browser|portal/.test(w0) ? [760, 440] : [580, 420]);
         const W0 = area.w, H0 = area.h;
         const ww = Math.min(gw, W0 - 120), hh = Math.min(gh, H0 - 40);
-        const x = w === "ticket" ? Math.max(110, W0 - ww - 24) : Math.min(120 + 34 * k, Math.max(110, W0 - ww - 16));
-        const y = w === "ticket" ? 20 : Math.min(18 + 30 * k, Math.max(10, H0 - hh - 10));
+        const x = w0 === "ticket" ? Math.max(110, W0 - ww - 24) : Math.min(120 + 34 * k, Math.max(110, W0 - ww - 16));
+        const y = w0 === "ticket" ? 20 : Math.min(18 + 30 * k, Math.max(10, H0 - hh - 10));
         lv.geo[w] = { x, y, w: ww, h: hh };
       }
       return lv.geo[w];
@@ -1459,7 +1495,7 @@
       if (ev.button !== 0 || (lv.max || []).includes(w) || narrow()) return;
       if (mode === "move" && ev.target.closest("button")) return;
       ev.preventDefault();
-      const g = lv.geo[w], sx = ev.clientX, sy = ev.clientY, o = { ...g };
+      const g = lv.geo[lv.view + ":" + w], sx = ev.clientX, sy = ev.clientY, o = { ...g };
       const box = node.parentElement.getBoundingClientRect();
       const mv = (e) => {
         if (mode === "move") {
@@ -1493,12 +1529,15 @@
       if (!hasDesk || !deskMode()) return;
       const d = E.desktop(sess);
       const mode = lv.view;
-      const who = sc.machine.domain + "\\" + sc.machine.user;
+      const who = d.user;
       const full = isFull();
       const strip = el("div", { class: "pc-strip" },
         el("p", { class: "pc-where" }, el("b", { text: mode === "desk" ? L().pcAtDesk : L().pcRemoteOn }), " · " + d.host + " · " + who,
           el("span", { class: "pc-where-x", text: " — " + (mode === "desk" ? L().pcAtDeskX : L().pcRemoteX) })),
         el("span", { class: "pc-strip-btns" },
+          mode === "desk" && d.physical.length ? el("span", { class: "pc-phys" },
+            el("button", { type: "button", class: "pc-strip-btn on-desk", id: "pc-phys", "aria-expanded": lv.physOpen ? "true" : "false", onclick: () => { lv.physOpen = !lv.physOpen; renderDesk(); } }, L().pcPhysical),
+            lv.physOpen ? el("div", { class: "pc-phys-menu", role: "menu" }, d.physical.filter((x) => x.enabled || !d.physical.some((y) => y !== x && y.enabled && y.label === x.label)).map((x) => el("button", { type: "button", role: "menuitem", disabled: !x.enabled || !working() || lv.closed, onclick: () => phys(x) }, x.label))) : null) : null,
           mode === "desk" ? el("button", { type: "button", class: "pc-strip-btn", id: "pc-full", "aria-pressed": full ? "true" : "false", onclick: () => deskFull(!isFull()) }, full ? L().pcFullExit : L().pcFull) : null,
           el("button", { type: "button", class: "pc-strip-btn", id: "pc-leave", onclick: leaveDesk }, mode === "desk" ? L().pcLeave : L().pcEndRemote)));
       // a remote session needs the machine online; when it is not, going to the desk is the way in
@@ -1509,7 +1548,9 @@
             narrow() ? null : el("button", { type: "button", class: "btn", id: "pc-go-desk", onclick: () => setView("desk") }, L().tabDesk(d.host)))));
         return;
       }
-      const shellName = sc.machine.shell === "cmd" ? L().pcCmd : L().pcPs;
+      const shellName = d.local ? (d.local.shell === "powershell" ? L().pcPsUser : L().pcCmd) : sc.machine.shell === "cmd" ? L().pcCmd : L().pcPs;
+      lps.textContent = d.local ? d.local.prompt : "";
+      if (d.local && !lout.childNodes.length) { L().pcCmdBanner.forEach((x) => lprint(x, "dim")); lprint("", "out"); }
       const meta = (w) => {
         if (w === "term") return { title: shellName, glyph: ">_" };
         if (w === "log") return { title: L().evTitle, glyph: "≡" };
@@ -1533,13 +1574,14 @@
         const m = meta(w);
         const g = geo(w, area, k);
         let body, cls = "";
-        if (w === "term") { body = term; cls = "pcw-term"; term.hidden = false; }
+        if (w === "term") { body = d.local ? lterm : term; cls = "pcw-term"; term.hidden = false; }
         else if (w === "ticket") {
           cls = "pcw-ticket";
           body = el("div", {}, el("p", { class: "pcw-tk-id", text: sc.ticket.id + " · " + sc.ticket.priority + " · " + sc.ticket.from }),
             el("p", { class: "pcw-tk-s", text: t(sc.ticket.subject, lang) }), el("p", { class: "pcw-tk-b", text: t(sc.ticket.body, lang) }),
             el("div", { class: "acts" },
-              el("button", { type: "button", class: "btn ghost sm", disabled: !working() || lv.closed, onclick: () => { raise("term"); renderDesk(); exec("hint"); input.focus(); } }, L().hint),
+              el("button", { type: "button", class: "btn ghost sm", disabled: !working() || lv.closed, onclick: () => {
+                const r = E.run(sess, "hint"); r.lines.forEach((l) => print(l.text, l.kind)); lv.toast = { title: L().hint, lines: r.lines }; renderDesk(); persistLive(id); } }, L().hint),
               el("button", { type: "button", class: "btn ghost sm", onclick: () => openApp("term") }, shellName)));
         } else if (w === "log") {
           cls = "pcw-log";
@@ -1578,7 +1620,7 @@
         }
         const max = (lv.max || []).includes(w);
         const node = el("section", { class: "pcw " + cls + (w === lv.app ? " on" : "") + (max ? " max" : ""), role: "dialog", "aria-label": m.title, "data-win": w,
-          hidden: lv.min.includes(w), onpointerdown: () => { if (lv.app !== w) { raise(w); restack(); if (w === "term" && working()) input.focus(); } } },
+          hidden: lv.min.includes(w), onpointerdown: () => { if (lv.app !== w) { raise(w); restack(); if (w === "term" && working()) (E.desktop(sess).local ? linput : input).focus(); } } },
           el("header", { class: "pcw-bar", ondblclick: (ev) => { if (!ev.target.closest("button")) toggleMax(w); } },
             el("span", { class: "pcw-ico", "aria-hidden": "true", text: m.glyph }), el("span", { class: "pcw-t", text: m.title }),
             el("span", { class: "pcw-btns" },
@@ -1593,7 +1635,12 @@
         node.querySelector(".pcw-grip").addEventListener("pointerdown", (ev) => drag(ev, w, node, "size"));
         desktopArea.append(node);
       });
-      if (!lv.wins.includes("term")) term.remove();
+      if (!lv.wins.includes("term") || d.local) term.remove();
+      if (!lv.wins.includes("term")) lterm.remove();
+      // v0.27: a note on the desktop with what came back (a hint, what you saw under the desk)
+      if (lv.toast && lv.toast.lines.length) desktopArea.append(el("div", { class: "pc-toast", role: "status" },
+        el("div", { class: "pc-toast-h" }, el("b", { text: lv.toast.title }), el("button", { type: "button", class: "pcw-b", "aria-label": L().pcClose, onclick: () => { lv.toast = null; renderDesk(); } }, "×")),
+        lv.toast.lines.map((l) => el("p", { class: "line " + l.kind, text: l.text }))));
       // the start menu: search, every tool on this machine, who is signed in
       if (lv.startOpen) {
         const q = el("input", { type: "search", class: "pc-start-q", placeholder: L().pcSearch, "aria-label": L().pcSearch });
@@ -1604,7 +1651,7 @@
         q.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { const b = list.querySelector("button"); if (b) b.click(); } if (ev.key === "Escape") { lv.startOpen = false; renderDesk(); } });
         fill();
         desktopArea.append(el("div", { class: "pc-start", role: "dialog", "aria-label": L().pcStart }, q, el("p", { class: "pc-start-h", text: L().pcAllApps }), list,
-          el("div", { class: "pc-start-foot" }, el("span", { class: "pc-user" }, el("span", { class: "pc-av", "aria-hidden": "true", text: (sc.machine.user[0] || "?").toUpperCase() }), who),
+          el("div", { class: "pc-start-foot" }, el("span", { class: "pc-user" }, el("span", { class: "pc-av", "aria-hidden": "true", text: (who.split("\\").pop()[0] || "?").toUpperCase() }), who),
             el("button", { type: "button", class: "pc-strip-btn", onclick: leaveDesk }, mode === "desk" ? L().pcLeave : L().pcEndRemote))));
         setTimeout(() => q.focus(), 0);
       }
@@ -1616,7 +1663,7 @@
         el("button", { type: "button", class: "pc-tb-ico", "aria-label": L().pcSearch, title: L().pcSearch, onclick: () => { lv.startOpen = true; renderDesk(); } }, svg(ICON.search)),
         el("span", { class: "pc-tasks", role: "group", "aria-label": L().pcWindows }, lv.wins.map((w) => { const on = w === lv.app && !lv.min.includes(w);
           return el("button", { type: "button", class: "pc-task" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", title: meta(w).title, "data-win": w,
-            onclick: () => { if (on) minWin(w); else { raise(w); renderDesk(); if (w === "term" && working()) input.focus(); } } },
+            onclick: () => { if (on) minWin(w); else { raise(w); renderDesk(); } } },
             el("span", { class: "pc-glyph sm", "aria-hidden": "true", text: meta(w).glyph }), el("span", { class: "pc-task-t", text: meta(w).title })); })),
         el("span", { class: "pc-tray" },
           el("span", { class: "pc-net pc-net-" + d.net.state, title: netTxt, role: "img", "aria-label": netTxt }, svg(d.net.kind === "wifi" ? ICON.wifi : ICON.net), d.net.state === "ok" ? null : el("span", { class: "pc-net-x", "aria-hidden": "true", text: d.net.state === "none" ? "×" : "!" })),
@@ -1624,7 +1671,7 @@
           el("span", { class: "pc-clockbox", title: L().pcClock(zone()) }, el("span", { class: "pc-clock", "data-clock": "", text: clock() }), el("span", { class: "pc-date", text: deskDate() })),
           el("span", { title: L().pcNotif, role: "img", "aria-label": L().pcNotif }, svg(ICON.bell))));
       pc.append(taskbar);
-      if (lv.app === "term" && working() && !lv.closed && lv.wins.includes("term") && !lv.min.includes("term")) setTimeout(() => input.focus(), 0);
+      if (lv.app === "term" && working() && !lv.closed && lv.wins.includes("term") && !lv.min.includes("term")) setTimeout(() => (d.local ? linput : input).focus(), 0);
     }
     const stagesList = el("ul", { class: "stages" });
     const assetBox = el("div");

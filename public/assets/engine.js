@@ -443,7 +443,12 @@
     const lang = sess.lang;
     const pick = (states) => states.find((x) => when(x.when, sess.state, false)) || states[states.length - 1];
     return {
-      host: sess.sc.machine.host,
+      host: d.host || sess.sc.machine.host,
+      // v0.27: a desktop can be another machine than the console's (the user's PC on a network ticket): its own signed-in user,
+      // its own command prompt (desktop.local) and the things you can only do in person, at the desk (desktop.physical)
+      user: (d.domain || sess.sc.machine.domain) + "\\" + (d.user || sess.sc.machine.user),
+      local: d.local ? { shell: d.local.shell || "cmd", prompt: d.local.prompt || "C:\\>" } : null,
+      physical: (d.physical || []).map((x) => ({ id: x.id, label: t(x.label, lang), enabled: when(x.when, sess.state, false) })),
       apps: d.apps.map((a) => {
         const page = a.page ? pick(a.page.states) : null;
         return {
@@ -475,12 +480,48 @@
     const x = a && (a.actions || []).find((y) => y.id === actionId);
     if (!x || !when(x.when, sess.state, false)) return null;
     sess.gui += 1;
-    const res = run(sess, x.cmd);
+    const res = run(sess, x.cmd, { local: true });   // a click on the desktop never goes to a device CLI you left open
     res.command = x.cmd;
+    return res;
+  }
+  // v0.27: what you do in person at the desk (look under it, move a cable); it runs the ticket's own rule for it
+  function deskPhys(sess, id) {
+    const x = ((sess.sc.desktop || {}).physical || []).find((y) => y.id === id);
+    if (!x || !when(x.when, sess.state, false)) return null;
+    const res = run(sess, x.run, { local: true });
+    res.command = x.run;
+    if (x.note) res.note = t(x.note, sess.lang);   // what you see yourself, in the page's language (the rule speaks as Facilities)
+    return res;
+  }
+  // v0.27: the user's own command prompt on that desktop. A rule either answers by itself or runs a rule of the ticket
+  // (`run`), so the state, the stages and the score move exactly as from the console. Unknown lines cost nothing.
+  function deskRun(sess, input) {
+    const L = (sess.sc.desktop || {}).local;
+    const cmd = norm(input);
+    const res = { lines: [], clear: false, ticket: false, resolvedNow: false };
+    if (!L || !cmd) return res;
+    if (/^(cls|clear)$/i.test(cmd)) { res.clear = true; return res; }
+    const rule = (L.commands || []).find((r) => new RegExp(r.match, "i").test(cmd) && when(r.when, sess.state, false));
+    if (!rule) {
+      const word = cmd.split(/\s+/)[0];
+      res.lines.push({ text: L.shell === "powershell"
+        ? `${word} : The term '${word}' is not recognized as the name of a cmdlet, function, script file, or operable program.`
+        : `'${word}' is not recognized as an internal or external command,\noperable program or batch file.`, kind: "err" });
+      return res;
+    }
+    if (rule.run) { const r = run(sess, rule.run, { local: true }); r.command = rule.run; return r; }
+    sess.history.push(cmd);
+    lines(rule.out, sess.lang, sess.sc).forEach((x) => res.lines.push({ text: x, kind: rule.error ? "err" : "out" }));
+    Object.assign(sess.state, rule.set || {});
+    lines(rule.say, sess.lang, sess.sc).forEach((x) => res.lines.push({ text: x, kind: "say" }));
+    if (!sess.resolved && goalMet(sess.sc, sess.state)) {
+      sess.resolved = true; sess.resolvedAt = sess.history.length; res.resolvedNow = true;
+      lines(sess.sc.resolved, sess.lang, sess.sc).forEach((x) => res.lines.push({ text: x, kind: "ok" }));
+    }
     return res;
   }
 
   return { norm: norm, fold: fold, t: t, createSession: createSession, prompt: prompt, run: run, goalMet: goalMet, stages: stages,
            checkNote: checkNote, score: score, SLA: SLA, sla: sla, CODES: CODES, codeLabel: codeLabel, cards: cards, act: act, verdict: verdict,
-           matches: matches, bound: bound, desktop: desktop, deskOpen: deskOpen, deskAct: deskAct, NET: NET, SHIP: SHIP, deriveShip: deriveShip };
+           matches: matches, bound: bound, desktop: desktop, deskOpen: deskOpen, deskAct: deskAct, deskPhys: deskPhys, deskRun: deskRun, NET: NET, SHIP: SHIP, deriveShip: deriveShip };
 });

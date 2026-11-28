@@ -1683,3 +1683,21 @@ body.at-desk { overflow: hidden; }
   .pcw-term .term { min-height: 300px; }
   .pc-task-t, .pc-where-x, .pc-date { display: none; }
 }
+
+/* v0.27: the user's own desk: what you can do around it, and a note with what came back */
+.pc-phys { position: relative; }
+.pc-strip-btn.on-desk { border-color: rgba(94, 224, 160, .5); color: #c9f5df; }
+.pc-phys-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 980; min-width: 300px; max-width: min(420px, 80vw); display: grid; gap: 2px; padding: 6px;
+  background: #142231; border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.pc-phys-menu button { text-align: left; border: 0; background: transparent; color: #e6eef4; border-radius: 7px; padding: 8px 10px; font-size: 13px; line-height: 1.35; }
+.pc-phys-menu button:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+.pc-phys-menu button:disabled { color: #6f8291; cursor: default; }
+.pc-strip { position: relative; z-index: 970; }
+.pc-toast { position: absolute; right: 14px; bottom: 14px; z-index: 960; width: min(420px, calc(100% - 28px)); max-height: 60%; overflow: auto;
+  background: rgba(20, 32, 45, .95); color: #e6eef4; border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); padding: 0 14px 12px; font-size: 13.5px; }
+.pc-toast-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: inherit; padding: 8px 0 6px; }
+.pc-toast-h .pcw-b { color: #e6eef4; height: 28px; width: 32px; border-radius: 6px; }
+.pc-toast p { margin: 0 0 4px; white-space: pre-wrap; }
+.pc-toast .say { color: #9cc8ff; } .pc-toast .err { color: #ff8a7a; } .pc-toast .ok { color: #5ee0a0; font-weight: 700; } .pc-toast .event { color: #ffd27a; } .pc-toast .out { color: #dbe5ec; font-family: var(--mono); font-size: 12.5px; }
+@media (prefers-reduced-motion: no-preference) { .pc-toast { animation: pc-up 200ms var(--ease-out, ease-out); } }
+.pc-toast .note { color: #e6eef4; line-height: 1.5; }

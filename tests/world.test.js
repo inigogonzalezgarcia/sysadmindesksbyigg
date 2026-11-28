@@ -150,7 +150,7 @@ test("every desktop app and action is understood whenever it is offered, and the
       assert.ok(start.log.length || start.logNote, sc.id + " event log or a note");
     }
   }
-  assert.deepEqual(SCENARIOS.filter((s) => s.desktop).map((s) => s.id).sort(), ["anyconnect-hotel", "disk-full", "dns-intranet", "epm-elevation", "gpo-drive-missing", "intune-bitlocker", "store-label-printer", "teams-no-audio", "usb-blocked-camera", "win-temp-profile", "win-update-rollback"]);
+  assert.deepEqual(SCENARIOS.filter((s) => s.desktop).map((s) => s.id).sort(), ["anyconnect-hotel", "dhcp-scope-full", "disk-full", "dns-intranet", "epm-elevation", "gpo-drive-missing", "intune-bitlocker", "net-err-disabled", "store-label-printer", "teams-no-audio", "tplink-dhcp-clash", "usb-blocked-camera", "win-temp-profile", "win-update-rollback"]);
 });
 
 test("the desktop falls into the same traps as the console", () => {
@@ -320,4 +320,37 @@ test("v0.26: the desktop's tray and remote session follow the state, and default
   sess.state.dnsStatic = false;
   assert.equal(E.desktop(sess).net.state, "ok");
   assert.equal(E.desktop(sess).remote.ok, true);
+});
+
+test("v0.27: the user's own desk: remote assistance fails while the PC is off the network, the local prompt and the physical steps move the ticket", () => {
+  // David's PC: no remote session, 169.254 behind the small switch, cable unplugged once it is gone, connected after no shutdown
+  const sc = byId["net-err-disabled"];
+  const s = E.createSession(sc, "en");
+  let d = E.desktop(s);
+  assert.equal(d.host, "PC-FIN-027"); assert.equal(d.user, "CONTOSO\\dlopez");
+  assert.equal(d.remote.ok, false); assert.equal(d.net.state, "none");
+  assert.match(E.deskRun(s, "ipconfig /all").lines.map((l) => l.text).join("\n"), /169\.254\.41\.7/);
+  assert.match(E.deskRun(s, "nslookup x").lines[0].text, /not recognized/);
+  assert.equal(s.unknown, 0, "a line the user's PC does not know costs nothing");
+  assert.match(E.deskPhys(s, "look").lines.map((l) => l.text).join("\n"), /8-port switch/);
+  assert.equal(E.deskPhys(E.createSession(sc, "es"), "look").note.slice(0, 22), "En la toma de pared 2.");
+  E.deskPhys(s, "unplug");
+  assert.equal(s.state.switchGone, true);
+  assert.equal(E.deskPhys(s, "unplug"), null, "the switch is gone: nothing left to unplug");
+  assert.match(E.desktop(s).net.text, /unplugged/);
+  assert.match(E.deskRun(s, "ipconfig").lines.map((l) => l.text).join("\n"), /Media disconnected/);
+  const done = play(sc, sc.solution);
+  d = E.desktop(done);
+  assert.equal(d.remote.ok, true); assert.equal(d.net.state, "ok");
+  assert.match(E.deskRun(done, "ping 10.20.1.10").lines.map((l) => l.text).join("\n"), /Reply/);
+  // the new laptop on floor 3: its prompt runs the ticket's on-site rules, so the renew only works once the scope has room
+  const f = byId["dhcp-scope-full"];
+  const a = E.createSession(f, "en");
+  assert.equal(E.desktop(a).remote.ok, false);
+  assert.match(E.deskRun(a, "ipconfig /renew").lines.map((l) => l.text).join("\n"), /unable to contact your DHCP server/);
+  const b = play(f, f.solution.slice(0, 6));
+  const r = E.deskRun(b, "ipconfig /renew");
+  assert.equal(b.state.verified, true);
+  assert.equal(E.desktop(b).remote.ok, true);
+  assert.ok(r.lines.some((l) => /10\.20\.16\.27/.test(l.text)));
 });

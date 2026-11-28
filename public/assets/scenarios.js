@@ -3588,6 +3588,73 @@
         { when: { saved: false }, set: { status: "warn" }, note: { en: "Unsaved configuration changes", es: "Cambios de configuración sin guardar" } },
         { set: {} }] },
     ],
+    // v0.27: David's PC at desk 2.14. Remote assistance cannot reach it while its switch port is down, so you go to the desk:
+    // first behind the small switch (no address, no internet), then on the wall socket with the port still shut (cable
+    // unplugged), then on the network. Under the desk you can see the small switch and take it out yourself.
+    desktop: {
+      host: "PC-FIN-027", user: "dlopez",
+      net: [{ when: { portUp: true }, state: "ok" },
+        { when: { switchGone: true }, state: "none", text: { en: "Ethernet · Network cable unplugged", es: "Ethernet · Cable de red desconectado" } },
+        { state: "none", text: { en: "Unidentified network · No internet access", es: "Red no identificada · Sin acceso a internet" } }],
+      remote: [{ when: { portUp: false }, ok: false,
+        text: { en: "PC-FIN-027 does not answer on the network, so remote assistance cannot reach it. Go to desk 2.14 and look at it in person.",
+                es: "PC-FIN-027 no responde en la red, así que la asistencia remota no llega. Ve al puesto 2.14 y míralo en persona." } }],
+      physical: [
+        { id: "look", label: { en: "Look under the desk", es: "Mirar debajo de la mesa" }, run: "onsite check-desk", when: { switchGone: false },
+          note: { en: "On wall socket 2.14 there is an 8-port switch (a managed Cisco CBS250-8T from the old office's stock). The PC and the label printer LBL-FIN-01 are plugged into it. Its lights blink for a second every few minutes, then nothing. Wall socket 2.15, next to it, is free.",
+                  es: "En la toma de pared 2.14 hay un switch de 8 puertos (un Cisco CBS250-8T gestionable, del material de la oficina antigua). El PC y la impresora de etiquetas LBL-FIN-01 están conectados a él. Sus luces parpadean un segundo cada pocos minutos y luego nada. La toma 2.15, al lado, está libre." } },
+        { id: "look2", label: { en: "Look under the desk", es: "Mirar debajo de la mesa" }, run: "onsite check-desk", when: { switchGone: true },
+          note: { en: "The PC goes straight to socket 2.14 and the label printer to socket 2.15. The small switch is in the IT store room.",
+                  es: "El PC va directo a la toma 2.14 y la impresora de etiquetas a la 2.15. El switch pequeño está en el almacén de IT." } },
+        { id: "unplug", label: { en: "Take out the small switch: PC to socket 2.14, label printer to 2.15", es: "Quitar el switch pequeño: PC a la toma 2.14, impresora de etiquetas a la 2.15" },
+          run: "onsite remove-switch", when: { switchGone: false },
+          note: { en: "Done: the small switch goes to the IT store room. PC on socket 2.14, label printer LBL-FIN-01 on socket 2.15.",
+                  es: "Hecho: el switch pequeño va al almacén de IT. PC en la toma 2.14, impresora de etiquetas LBL-FIN-01 en la toma 2.15." } },
+      ],
+      apps: [
+        { id: "network", icon: "⇄", title: { en: "Network & internet · Ethernet", es: "Red e internet · Ethernet" },
+          fields: [
+            { label: { en: "Status", es: "Estado" }, states: [
+              { when: { portUp: true }, value: { en: "Connected · Internet access", es: "Conectado · Acceso a internet" }, tone: "ok" },
+              { when: { switchGone: true }, value: { en: "Network cable unplugged", es: "Cable de red desconectado" }, tone: "bad" },
+              { value: { en: "Unidentified network · No internet", es: "Red no identificada · Sin internet" }, tone: "bad" }] },
+            { label: { en: "IPv4 address", es: "Dirección IPv4" }, states: [
+              { when: { portUp: true }, value: { en: "Received from DHCP", es: "Recibida por DHCP" }, tone: "ok" },
+              { when: { switchGone: true }, value: "—", tone: "bad" },
+              { value: { en: "169.254.41.7 (autoconfiguration: no DHCP answer)", es: "169.254.41.7 (autoconfiguración: DHCP no contesta)" }, tone: "bad" }] },
+            { label: { en: "Adapter", es: "Adaptador" }, value: "Intel(R) Ethernet Connection I219-LM" },
+          ] },
+        { id: "browser", icon: "◎", title: { en: "Browser", es: "Navegador" },
+          page: { url: "https://intranet.contoso.local", states: [
+            { when: { portUp: true }, title: { en: "Contoso intranet", es: "Intranet de Contoso" },
+              text: { en: "Good morning, David. Finance · Expenses · IT requests.", es: "Buenos días, David. Finanzas · Gastos · Peticiones a IT." }, tone: "ok" },
+            { title: { en: "No internet", es: "Sin conexión a Internet" },
+              text: { en: "Try checking the network cables, modem and router. ERR_INTERNET_DISCONNECTED", es: "Comprueba los cables de red, el módem y el router. ERR_INTERNET_DISCONNECTED" }, tone: "bad" }] } },
+      ],
+      local: { shell: "cmd", prompt: "C:\\Users\\dlopez>", commands: [
+        { match: "^ipconfig(\\s+/all)?\\s*$", when: { portUp: true }, out: ["", "Windows IP Configuration", "", "Ethernet adapter Ethernet:", "",
+          "   Connection-specific DNS Suffix  . : contoso.local", "   DHCP Enabled. . . . . . . . . . . : Yes", "   IPv4 Address. . . . . . . . . . . : (from DHCP, Preferred)", ""] },
+        { match: "^ipconfig(\\s+/all)?\\s*$", when: { switchGone: true }, out: ["", "Windows IP Configuration", "", "Ethernet adapter Ethernet:", "",
+          "   Media State . . . . . . . . . . . : Media disconnected", "   Connection-specific DNS Suffix  . : ", ""],
+          say: { en: "Straight on the wall socket the PC sees no link at all: the switch port is still shut.", es: "Directamente en la toma de pared el PC no ve enlace: el puerto del switch sigue apagado." } },
+        { match: "^ipconfig(\\s+/all)?\\s*$", out: ["", "Windows IP Configuration", "", "Ethernet adapter Ethernet:", "",
+          "   Connection-specific DNS Suffix  . : ", "   DHCP Enabled. . . . . . . . . . . : Yes",
+          "   Autoconfiguration IPv4 Address. . : 169.254.41.7(Preferred)", "   Subnet Mask . . . . . . . . . . . : 255.255.0.0", "   Default Gateway . . . . . . . . . : ", ""],
+          say: { en: "Link up, but no DHCP answer: 169.254 is the address Windows gives itself. Something between the PC and the network is not passing traffic.",
+                 es: "Hay enlace, pero DHCP no contesta: 169.254 es la dirección que Windows se pone solo. Algo entre el PC y la red no deja pasar el tráfico." } },
+        { match: "^ipconfig\\s+/(renew|release)", when: { portUp: true }, out: ["", "Ethernet adapter Ethernet:", "", "   IPv4 Address. . . . . . . . . . . : (from DHCP, Preferred)", ""] },
+        { match: "^ipconfig\\s+/(renew|release)", out: ["", "An error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out."] },
+        { match: "^ping\\b", when: { portUp: true }, out: ["", "Reply: bytes=32 time<1ms TTL=128", "Reply: bytes=32 time<1ms TTL=128", ""] },
+        { match: "^ping\\b", out: ["", "PING: transmit failed. General failure.", ""] },
+      ] },
+      log: [
+        { level: "warning", time: "28/10/2026 08:52", source: "Microsoft-Windows-Dhcp-Client", id: 1001,
+          text: { en: "Your computer was not able to renew its address from the network (from the DHCP Server) for the Network Card Ethernet. Your computer will continue to try and obtain an address on its own from the network address (DHCP) server.",
+                  es: "El equipo no pudo renovar su dirección en la red (desde el servidor DHCP) para la tarjeta de red Ethernet. El equipo seguirá intentando obtener una dirección del servidor DHCP." } },
+        { when: { portUp: true }, level: "information", time: "28/10/2026 09:41", source: "Microsoft-Windows-NetworkProfile", id: 10000,
+          text: { en: "Network connected: contoso.local (Domain).", es: "Red conectada: contoso.local (Dominio)." } },
+      ],
+    },
     state: { looked: false, causeFound: false, switchGone: false, errDis: true, portUp: false, guardOn: true, lblOk: false, saved: true, verified: false },
     commands: [
       { id: "onsite", match: /^onsite$/, anywhere: true, out: [
@@ -6256,6 +6323,48 @@
       { id: "ipconfig", label: { en: "Irene reads the laptop's ipconfig", es: "Irene lee el ipconfig del portátil" }, cmd: "onsite ipconfig" },
     ],
     codes: ["capacity", "config-fixed"],
+    // v0.27: one of the new laptops on floor 3, where Irene is. On 169.254 it is out of reach for remote assistance, so you go
+    // up to the desk: its own command prompt asks DHCP again once the scope has room.
+    desktop: {
+      host: "LAPTOP-0433", user: "icastro",
+      net: [{ when: { verified: true }, state: "ok" },
+        { state: "limited", text: { en: "Unidentified network · No internet access", es: "Red no identificada · Sin acceso a internet" } }],
+      remote: [{ when: { verified: false }, ok: false,
+        text: { en: "LAPTOP-0433 does not answer on the office network, so remote assistance cannot reach it. Go up to floor 3 and work on it in person.",
+                es: "LAPTOP-0433 no responde en la red de la oficina, así que la asistencia remota no llega. Sube a la 3ª planta y trabaja en él en persona." } }],
+      physical: [{ id: "replug", label: { en: "Unplug and plug the dock cable back", es: "Desconectar y volver a conectar el cable del dock" }, run: "onsite renew" }],
+      apps: [
+        { id: "network", icon: "⇄", title: { en: "Network & internet · Ethernet (Dock)", es: "Red e internet · Ethernet (Dock)" },
+          fields: [
+            { label: { en: "Status", es: "Estado" }, states: [
+              { when: { verified: true }, value: { en: "Connected · Internet access", es: "Conectado · Acceso a internet" }, tone: "ok" },
+              { value: { en: "Unidentified network · No internet", es: "Red no identificada · Sin internet" }, tone: "bad" }] },
+            { label: { en: "IPv4 address", es: "Dirección IPv4" }, states: [
+              { when: { verified: true }, value: { en: "10.20.16.27 (DHCP)", es: "10.20.16.27 (DHCP)" }, tone: "ok" },
+              { value: { en: "169.254.83.17 (autoconfiguration: no DHCP answer)", es: "169.254.83.17 (autoconfiguración: DHCP no contesta)" }, tone: "bad" }] },
+            { label: { en: "Network", es: "Red" }, value: { en: "Floor 3 · VLAN 160", es: "Planta 3 · VLAN 160" } },
+          ],
+          actions: [{ id: "diag", label: { en: "Diagnose (ask DHCP again)", es: "Diagnosticar (volver a pedir dirección)" }, cmd: "onsite renew" }] },
+        { id: "browser", icon: "◎", title: { en: "Browser", es: "Navegador" },
+          page: { url: "https://intranet.contoso.local", states: [
+            { when: { verified: true }, title: { en: "Contoso intranet", es: "Intranet de Contoso" },
+              text: { en: "Welcome to floor 3, Marketing. New starters · IT requests.", es: "Bienvenidos a la 3ª planta, Marketing. Incorporaciones · Peticiones a IT." }, tone: "ok" },
+            { title: { en: "No internet", es: "Sin conexión a Internet" },
+              text: { en: "Try checking the network cables, modem and router. ERR_INTERNET_DISCONNECTED", es: "Comprueba los cables de red, el módem y el router. ERR_INTERNET_DISCONNECTED" }, tone: "bad" }] } },
+      ],
+      local: { shell: "cmd", prompt: "C:\\Users\\icastro>", commands: [
+        { match: "^ipconfig(\\s+/all)?\\s*$", run: "onsite ipconfig" },
+        { match: "^ipconfig\\s+/renew\\b", run: "onsite renew" },
+        { match: "^ipconfig\\s+/release\\b", out: ["", "Windows IP Configuration", "", "Ethernet adapter Ethernet (Dock):", "", "   IPv4 Address. . . . . . . . . . . : (none)", ""] },
+        { match: "^ping\\b", when: { verified: true }, out: ["", "Reply from 10.20.1.10: bytes=32 time=1ms TTL=127", "Reply from 10.20.1.10: bytes=32 time=1ms TTL=127", ""] },
+        { match: "^ping\\b", out: ["", "PING: transmit failed. General failure.", ""] },
+      ] },
+      log: [
+        { level: "warning", time: "28/10/2026 09:05", source: "Microsoft-Windows-Dhcp-Client", id: 1001,
+          text: { en: "Your computer was not able to renew its address from the network (from the DHCP Server) for the Network Card Ethernet (Dock). Your computer will continue to try and obtain an address on its own from the network address (DHCP) server.",
+                  es: "El equipo no pudo renovar su dirección en la red (desde el servidor DHCP) para la tarjeta de red Ethernet (Dock). El equipo seguirá intentando obtener una dirección del servidor DHCP." } },
+      ],
+    },
     state: { statsSeen: false, scopeSeen: false, staleSeen: false, badCleared: false, room: false, allCleared: false, leaseShort: false, staticSet: false, verified: false },
     commands: [
       { id: "stats-ok", match: /^get-dhcpserverv4scopestatistics\b/, when: { room: true, leaseShort: true }, set: { verified: true }, out: DH_STATS(16, 165, "91.16"),
@@ -9472,6 +9581,43 @@
       { id: "leases", label: { en: "Router DHCP clients", es: "Clientes DHCP del router" }, cmd: "router dhcp leases" },
     ],
     codes: ["cause-removed"],
+    // v0.27: the restaurant office laptop over remote assistance (it reaches the internet now and then). The tray and the network
+    // settings show which DHCP server answered; the browser opens the extra router's page.
+    desktop: {
+      netKind: "wifi",
+      net: [{ when: { leaseOk: true }, state: "ok", text: { en: "RIBERA · Internet access", es: "RIBERA · Acceso a internet" } },
+        { state: "limited", text: { en: "RIBERA · No internet, secured", es: "RIBERA · Sin internet, protegida" } }],
+      apps: [
+        { id: "network", icon: "⇄", title: { en: "Network & internet · Wi-Fi", es: "Red e internet · Wi-Fi" }, look: "ipconfig /all",
+          fields: [
+            { label: { en: "Status", es: "Estado" }, states: [
+              { when: { leaseOk: true }, value: { en: "Connected · Internet access", es: "Conectado · Acceso a internet" }, tone: "ok" },
+              { value: { en: "Connected · No internet", es: "Conectado · Sin internet" }, tone: "bad" }] },
+            { label: { en: "IPv4 address", es: "Dirección IPv4" }, states: [
+              { when: { staticSet: true }, value: { en: "192.168.10.150 (set by hand)", es: "192.168.10.150 (puesta a mano)" }, tone: "bad" },
+              { when: { leaseOk: true }, value: { en: "192.168.10.104 (DHCP)", es: "192.168.10.104 (DHCP)" }, tone: "ok" },
+              { value: { en: "192.168.0.103 (DHCP)", es: "192.168.0.103 (DHCP)" }, tone: "bad" }] },
+            { label: { en: "Default gateway", es: "Puerta de enlace" }, states: [
+              { when: { leaseOk: true }, value: "192.168.10.1", tone: "ok" },
+              { when: { staticSet: true }, value: "192.168.10.1" },
+              { value: "192.168.0.1", tone: "bad" }] },
+          ],
+          actions: [{ id: "renew", label: { en: "Disconnect and connect again (renew)", es: "Desconectar y volver a conectar (renovar)" }, cmd: "ipconfig /renew", when: { staticSet: false } }] },
+        { id: "browser", icon: "◎", title: { en: "Browser", es: "Navegador" },
+          page: { url: "http://192.168.0.1", states: [
+            { when: { rogueOff: false }, title: { en: "TP-Link Archer C6 · Status", es: "TP-Link Archer C6 · Estado" },
+              text: { en: "Operation mode: Wireless Router · Internet (WAN port): unplugged · DHCP server: enabled, 192.168.0.100-199, 14 clients.",
+                      es: "Modo de funcionamiento: Router inalámbrico · Internet (puerto WAN): desconectado · Servidor DHCP: activado, 192.168.0.100-199, 14 clientes." }, tone: "bad" },
+            { title: { en: "This site can't be reached", es: "No se puede acceder a este sitio" },
+              text: { en: "192.168.0.1 took too long to respond. The device now works as an access point on 192.168.10.117.", es: "192.168.0.1 ha tardado demasiado en responder. El equipo funciona ahora como punto de acceso en 192.168.10.117." }, tone: "ok" }] },
+          actions: [{ id: "ap", label: { en: "Operation mode: Access Point · Save", es: "Modo de funcionamiento: Punto de acceso · Guardar" }, cmd: "tplink 192.168.0.1 mode ap", when: { rogueOff: false } }] },
+      ],
+      log: [
+        { level: "warning", time: "26/10/2026 21:14", source: "Microsoft-Windows-WLAN-AutoConfig", id: 8003,
+          text: { en: "WLAN AutoConfig service has successfully disconnected from a wireless network. Network: RIBERA. Reason: the network is not reachable.",
+                  es: "El servicio de configuración automática de WLAN se ha desconectado de una red inalámbrica. Red: RIBERA. Motivo: la red no es accesible." } },
+      ],
+    },
     state: { ipSeen: false, rogueSeen: false, rogueOff: false, leaseOk: false, leasesChecked: false, cardOk: false, staticSet: false },
     commands: [
       ...[true, false].flatMap((ok) => [true, false].map((st) => ({ id: "ipconfig", match: /^(ipconfig\s+\/all|get-netipconfiguration\b)/, when: { leaseOk: ok, staticSet: st }, set: { ipSeen: true }, out: DC_IP({ ok, stat: st }) }))),
