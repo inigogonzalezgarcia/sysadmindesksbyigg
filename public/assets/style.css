@@ -1439,3 +1439,86 @@ body.landing-on .nav-menu > .nav-plain:hover { background: rgba(215, 228, 221, .
 @media (prefers-reduced-transparency: reduce) {
   .float-card { background: rgba(20, 32, 29, .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* v0.25: the signed-in desk. The sidebar folds to an icon rail with a smooth width change (the labels fade and are clipped,
+   the icons stay put, the arrow turns); dark frosted glass on the sidebar and light glass on the header over a faint
+   dot grid with two soft glows; a glossy active item; tiles and buttons answer the pointer. Motion only from 961 px and
+   without reduced motion; glass only with backdrop-filter and without reduced transparency. */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --desk-glow-a: rgba(15, 107, 79, .10); --desk-glow-b: rgba(61, 107, 158, .07); --desk-dot: rgba(15, 107, 79, .07); }
+@media (prefers-color-scheme: dark) { :root { --desk-glow-a: rgba(67, 192, 143, .10); --desk-glow-b: rgba(156, 200, 255, .06); --desk-dot: rgba(94, 224, 160, .06); } }
+
+body.shell-on { background-color: var(--bg);
+  background-image: radial-gradient(60vw 50vh at 8% 0%, var(--desk-glow-a), transparent 70%),
+    radial-gradient(50vw 50vh at 100% 100%, var(--desk-glow-b), transparent 70%),
+    radial-gradient(var(--desk-dot) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px; background-attachment: fixed; }
+
+.side { box-shadow: 0 14px 36px rgba(8, 20, 16, .16), inset 0 1px 0 rgba(255, 255, 255, .07); }
+.side-item.on { background: linear-gradient(180deg, rgba(94, 224, 160, .24), rgba(94, 224, 160, .10));
+  box-shadow: inset 3px 0 0 var(--term-ok), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.side-item.on .side-ico { background: rgba(94, 224, 160, .22); }
+.side-fold span { display: inline-block; }
+
+@media (min-width: 961px) {
+  /* the rail keeps the same structure open or folded, so only widths and opacity change */
+  .shell { transition: grid-template-columns 260ms var(--ease-in-out); }
+  .side, .side-top, .side-item { overflow: hidden; }
+  .side-item, .side-h { white-space: nowrap; }
+  .side-txt, .side-h, .side-item .badge { transition: opacity 160ms ease; }
+  .side-fold span { transition: transform 260ms var(--ease-in-out); }
+  .shell.side-mini { grid-template-columns: 64px minmax(0, 1fr); }
+  .side-mini .side { padding: 14px 10px; justify-items: stretch; }
+  .side-mini .side-top { flex-direction: row; justify-content: flex-end; }
+  .side-mini .side-h { display: block; opacity: 0; width: 0; margin: 0; }
+  .side-mini .side-item { justify-content: flex-start; padding: 9px 11px; position: relative; }
+  .side-mini .side-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; opacity: 0; }
+  .side-mini .side-item .badge { position: absolute; top: 3px; left: 26px; right: auto; font-size: 10px; padding: 0 5px; margin: 0; }
+  .side-mini .side-fold { margin-right: -1px; }
+  .side-mini .side-fold span { transform: rotate(180deg); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .side-ico { transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+  .side-item:hover .side-ico { transform: scale(1.08); }
+  .tile { transition: transform 200ms var(--ease-out), box-shadow 200ms ease; }
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(8, 20, 16, .10); }
+}
+.btn { transition: transform 120ms var(--ease-out), background-color 160ms ease; }
+.btn:active:not(:disabled), .side-fold:active { transform: scale(.97); }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.shell-on .top { position: sticky; top: 0; z-index: 6; background: color-mix(in srgb, var(--card) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: inset 0 -1px 0 var(--line); border-bottom-color: transparent; }
+  .side { background-color: transparent;
+    background-image: radial-gradient(130% 55% at 0% 0%, rgba(94, 224, 160, .12), transparent 62%),
+      radial-gradient(rgba(94, 224, 160, .08) 1px, transparent 1px),
+      linear-gradient(165deg, rgba(20, 34, 29, .9), rgba(9, 15, 13, .95));
+    background-size: auto, 20px 20px, auto;
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+  @media (min-width: 961px) { body.shell-on .side { top: 78px; } }
+  @media (max-width: 900px) {
+    body.shell-on .top { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); background: color-mix(in srgb, var(--card) 86%, transparent); }
+    .side { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--term-bg); background-image: radial-gradient(rgba(94, 224, 160, .08) 1px, transparent 1px); background-size: 20px 20px; }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.shell-on .top { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .side { background-color: var(--term-bg); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell, .side-fold span, .side-ico, .tile, .btn { transition: none; }
+  .tile:hover, .side-item:hover .side-ico, .btn:active:not(:disabled), .side-fold:active { transform: none; }
+}
+
+/* below 961 px the sidebar is a scrolling bar: the fold does nothing there, so it is hidden and a folded state saved on a
+   wide screen does not squeeze the bar */
+@media (max-width: 960px) {
+  .side-fold { display: none; }
+  .shell.side-mini { grid-template-columns: minmax(0, 1fr); }
+  .side-mini .side { padding: 8px; }
+  .side-mini .side-item { justify-content: flex-start; padding: 9px 10px; }
+  .side-mini .side-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .side-mini .side-item .badge { position: static; margin-left: auto; font-size: 12px; padding: 0 8px; }
+}

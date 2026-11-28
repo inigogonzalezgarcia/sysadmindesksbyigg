@@ -1083,9 +1083,8 @@
         fold.setAttribute("aria-expanded", now === "mini" ? "false" : "true");
         fold.setAttribute("aria-label", now === "mini" ? L().sideUnfold : L().sideFold);
         fold.title = now === "mini" ? L().sideUnfold : L().sideFold;
-        fold.firstChild.textContent = now === "mini" ? "»" : "«";
         document.querySelectorAll("#side-nav .side-item").forEach((n) => { const tx = n.querySelector(".side-txt"); if (now === "mini" && tx) n.title = tx.textContent; else n.removeAttribute("title"); });
-      } }, el("span", { "aria-hidden": "true", text: mini ? "»" : "«" }));
+      } }, el("span", { "aria-hidden": "true", text: "«" }));
     const nav = el("nav", { class: "side", id: "side-nav", "aria-label": L().navLabel },
       el("div", { class: "side-top" }, el("p", { class: "side-h", text: L().deskName }), fold),
       item("#/", "▤", L().navTickets, "tickets", open ? el("span", { class: "badge", text: String(open) }) : null),
