@@ -550,6 +550,9 @@
     pcMaximise: "Maximise", pcRestoreDown: "Restore down", pcClose: "Close", pcSearch: "Search", pcStart: "Start", pcAllApps: "All apps",
     pcSideHome: "Home", pcNotSecure: "Not secure", pcVolume: "Volume", pcNotif: "Notifications",
     pcNet: { ok: "Network · Internet access", limited: "Network · No internet access", none: "Not connected" },
+    pc5250: (u, h) => `5250 session · ${u} @ ${h}`, pcTerm: "Terminal", pcMacTerm: "Terminal — bash", macMenus: ["File", "Edit", "View", "Window", "Help"],
+    phSharing: "Screen sharing", phSharingX: "the user taps where you say", phBack: "Back", phHome: "Home", phRecent: "Recent apps", phWork: "Work", phPersonal: "Personal",
+    phHowTo: "The user shares the screen on a video call and taps where you say.",
     pcLocalConsole: "The user's command prompt", pcLocalLocked: "Assign the ticket to yourself to work on this PC.", pcPsUser: "Windows PowerShell",
     pcCmdBanner: ["Microsoft Windows [Version 10.0.22631.4460]", "(c) Microsoft Corporation. All rights reserved."], pcPhysical: "At the desk ▾",
     slaDue: (h) => `due ${h}`, slaDueTitle: (z) => `Time zone: ${z} (My account → Preferences)`,
@@ -596,6 +599,9 @@
     pcMaximise: "Maximizar", pcRestoreDown: "Restaurar", pcClose: "Cerrar", pcSearch: "Buscar", pcStart: "Inicio", pcAllApps: "Todas las aplicaciones",
     pcSideHome: "Inicio", pcNotSecure: "No es seguro", pcVolume: "Volumen", pcNotif: "Notificaciones",
     pcNet: { ok: "Red · Acceso a internet", limited: "Red · Sin acceso a internet", none: "Sin conexión" },
+    pc5250: (u, h) => `Sesión 5250 · ${u} @ ${h}`, pcTerm: "Terminal", pcMacTerm: "Terminal — bash", macMenus: ["Archivo", "Edición", "Visualización", "Ventana", "Ayuda"],
+    phSharing: "Pantalla compartida", phSharingX: "el usuario toca donde le dices", phBack: "Atrás", phHome: "Inicio", phRecent: "Apps recientes", phWork: "Trabajo", phPersonal: "Personal",
+    phHowTo: "Comparte la pantalla en una videollamada y toca donde le dices.",
     pcLocalConsole: "El símbolo del sistema del usuario", pcLocalLocked: "Asígnate el ticket para trabajar en este PC.", pcPsUser: "Windows PowerShell",
     pcCmdBanner: ["Microsoft Windows [Versión 10.0.22631.4460]", "(c) Microsoft Corporation. Todos los derechos reservados."], pcPhysical: "En la mesa ▾",
     slaDue: (h) => `vence a las ${h}`, slaDueTitle: (z) => `Zona horaria: ${z} (Mi cuenta → Preferencias)`,
@@ -1407,6 +1413,7 @@
     const deskMode = () => lv.view === "desk" || lv.view === "remote";
     function setView(v) {
       if (v === "desk" && narrow()) v = "remote";   // phones: the desktop stays inside the page
+      if (hasDesk && v !== "console" && !E.desktop(sess).modes.includes(v)) v = E.desktop(sess).modes[0];
       lv.view = v;
       lv.startOpen = false; lv.physOpen = false; lv.toast = null;
       if (v === "console") { deskFull(false); termBox.insertBefore(term, pc); term.hidden = false; }
@@ -1432,9 +1439,10 @@
       const v = lv.view || "console";
       const tab = (k, glyph, text) => el("button", { type: "button", role: "tab", class: "qtab" + (v === k ? " on" : ""), "aria-selected": v === k ? "true" : "false", id: "dtab-" + k,
         onclick: () => setView(k) }, el("span", { "aria-hidden": "true", text: glyph + " " }), text);
-      const host = E.desktop(sess).host;
-      tabsBox.replaceChildren(el("div", { class: "qtabs" }, tab("console", ">_", L().tabConsole), tab("remote", "⇆", L().tabRemote(host)),
-        narrow() ? null : tab("desk", "▣", L().tabDesk(host))));
+      const dd = E.desktop(sess), host = dd.host;
+      tabsBox.replaceChildren(el("div", { class: "qtabs" }, tab("console", ">_", L().tabConsole),
+        dd.modes.includes("remote") ? tab("remote", dd.device === "phone" ? "▯" : "⇆", dd.names.remote || L().tabRemote(host)) : null,
+        narrow() || !dd.modes.includes("desk") ? null : tab("desk", "▣", dd.names.desk || L().tabDesk(host))));
     }
     function deskSay(appId, r) {
       lv.deskMsg = { app: appId, lines: r.lines.filter((l) => ["say", "err", "ok", "event"].includes(l.kind)) };
@@ -1477,7 +1485,7 @@
       pc.querySelectorAll(".pcw").forEach((n) => { const w = n.dataset.win; n.style.zIndex = String(10 + vis.indexOf(w)); n.classList.toggle("on", w === lv.app); });
       pc.querySelectorAll(".pc-task").forEach((n) => { const on = n.dataset.win === lv.app; n.classList.toggle("on", on); n.setAttribute("aria-pressed", on ? "true" : "false"); });
     }
-    const SIZES = { term: [700, 400], ticket: [380, 380], log: [640, 400] };
+    const SIZES = { term: [700, 400], ticket: [380, 380], log: [640, 400], emu: [790, 480] };
     function geo(w0, area, k) {
       lv.geo = lv.geo || {};
       const w = lv.view + ":" + w0;   // the full-screen desk and the remote window in the page keep their own layouts
@@ -1525,6 +1533,47 @@
       try { return new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { timeZone: zone(), day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date()); }
       catch (e) { return ""; }
     }
+    /* v0.28: a phone, through screen sharing: the home screen with the personal and the work tab, apps full screen, back and home */
+    function renderPhone(d, strip) {
+      term.remove(); lterm.remove();
+      const tab = lv.ptab || (d.apps.some((a) => a.work) ? "work" : "personal");
+      const app = lv.papp ? d.apps.find((a) => a.id === lv.papp) : null;
+      const back = () => { lv.papp = null; lv.deskMsg = null; renderDesk(); };
+      let screen;
+      if (app) {
+        const acts = app.actions.filter((x) => x.enabled);
+        const msg = lv.deskMsg && lv.deskMsg.app === app.id && lv.deskMsg.lines.length ? el("div", { class: "pc-msg", role: "status" }, lv.deskMsg.lines.map((l) => el("p", { class: "line " + l.kind, text: l.text }))) : null;
+        screen = el("div", { class: "ph-app" },
+          el("div", { class: "ph-app-bar" }, el("button", { type: "button", class: "ph-back", "aria-label": L().phBack, onclick: back }, svg(ICON.back)), el("b", { text: app.title })),
+          el("div", { class: "ph-app-body" },
+            app.page ? el("div", { class: "ph-card " + app.page.tone }, el("h3", { text: app.page.title }), el("p", { text: app.page.text })) : null,
+            app.fields.length ? el("div", { class: "ph-card" }, fieldsDl(app.fields)) : null,
+            acts.length && working() && !lv.closed ? el("div", { class: "ph-acts" }, acts.map((x) => el("button", { type: "button", class: "ph-btn", onclick: () => deskAction(app.id, x) }, x.label))) : null,
+            msg));
+      } else {
+        const list = d.apps.filter((a) => (tab === "work") === a.work);
+        screen = el("div", { class: "ph-home" },
+          d.apps.some((a) => a.work) ? el("div", { class: "ph-tabs", role: "tablist" }, ["personal", "work"].map((k) => el("button", { type: "button", role: "tab",
+            class: "ph-tab" + (tab === k ? " on" : ""), "aria-selected": tab === k ? "true" : "false", onclick: () => { lv.ptab = k; renderDesk(); } }, k === "work" ? L().phWork : L().phPersonal))) : null,
+          el("div", { class: "ph-grid" + (tab === "work" ? " work" : "") }, list.map((a) => el("button", { type: "button", class: "ph-icon", "data-app": a.id,
+            onclick: () => { lv.papp = a.id; lv.deskMsg = null; const r = working() && !lv.closed ? E.deskOpen(sess, a.id) : null; if (r) { print(`${L().deskRan} ${a.title} → ${r.command}`, "dim"); after(r); } else renderDesk(); } },
+            el("span", { class: "ph-glyph" + (a.color ? " c-" + a.color : ""), "aria-hidden": "true", text: a.icon }, tab === "work" ? el("span", { class: "ph-brief", "aria-hidden": "true" }) : null),
+            el("span", { class: "ph-label", text: a.title })))));
+      }
+      const phone = el("div", { class: "ph", role: "group", "aria-label": d.host },
+        el("div", { class: "ph-status" }, el("span", { class: "pc-clock", "data-clock": "", text: clock() }), el("span", { class: "ph-st-r" }, svg(ICON.wifi, "pc-svg sm"), el("span", { class: "ph-bat", "aria-hidden": "true" }))),
+        el("div", { class: "ph-screen" }, screen),
+        el("div", { class: "ph-nav" }, el("button", { type: "button", "aria-label": L().phBack, onclick: back }, "◁"), el("button", { type: "button", "aria-label": L().phHome, onclick: () => { lv.papp = null; renderDesk(); } }, "○"),
+          el("button", { type: "button", "aria-label": L().phRecent, onclick: () => { lv.papp = null; renderDesk(); } }, "□")));
+      const side = el("aside", { class: "ph-side" },
+        el("p", { class: "pcw-tk-id", text: sc.ticket.id + " · " + sc.ticket.priority + " · " + sc.ticket.from }),
+        el("p", { class: "pcw-tk-s", text: t(sc.ticket.subject, lang) }), el("p", { class: "pcw-tk-b", text: t(sc.ticket.body, lang) }),
+        el("p", { class: "ph-side-x", text: L().phHowTo }),
+        el("div", { class: "acts" }, el("button", { type: "button", class: "btn ghost sm", disabled: !working() || lv.closed, onclick: () => {
+          const r = E.run(sess, "hint"); r.lines.forEach((l) => print(l.text, l.kind)); lv.toast = { title: L().hint, lines: r.lines }; renderDesk(); persistLive(id); } }, L().hint)),
+        lv.toast && lv.toast.lines.length ? el("div", { class: "ph-toast", role: "status" }, el("b", { text: lv.toast.title }), lv.toast.lines.map((l) => el("p", { class: "line " + l.kind, text: l.text }))) : null);
+      pc.replaceChildren(strip, el("div", { class: "ph-stage" }, phone, side));
+    }
     function renderDesk() {
       if (!hasDesk || !deskMode()) return;
       const d = E.desktop(sess);
@@ -1532,8 +1581,8 @@
       const who = d.user;
       const full = isFull();
       const strip = el("div", { class: "pc-strip" },
-        el("p", { class: "pc-where" }, el("b", { text: mode === "desk" ? L().pcAtDesk : L().pcRemoteOn }), " · " + d.host + " · " + who,
-          el("span", { class: "pc-where-x", text: " — " + (mode === "desk" ? L().pcAtDeskX : L().pcRemoteX) })),
+        el("p", { class: "pc-where" }, el("b", { text: mode === "desk" ? L().pcAtDesk : d.device === "phone" ? L().phSharing : L().pcRemoteOn }), " · " + d.host + (d.device === "phone" ? "" : " · " + who),
+          el("span", { class: "pc-where-x", text: " — " + (mode === "desk" ? L().pcAtDeskX : d.device === "phone" ? L().phSharingX : L().pcRemoteX) })),
         el("span", { class: "pc-strip-btns" },
           mode === "desk" && d.physical.length ? el("span", { class: "pc-phys" },
             el("button", { type: "button", class: "pc-strip-btn on-desk", id: "pc-phys", "aria-expanded": lv.physOpen ? "true" : "false", onclick: () => { lv.physOpen = !lv.physOpen; renderDesk(); } }, L().pcPhysical),
@@ -1548,7 +1597,13 @@
             narrow() ? null : el("button", { type: "button", class: "btn", id: "pc-go-desk", onclick: () => setView("desk") }, L().tabDesk(d.host)))));
         return;
       }
-      const shellName = d.local ? (d.local.shell === "powershell" ? L().pcPsUser : L().pcCmd) : sc.machine.shell === "cmd" ? L().pcCmd : L().pcPs;
+      pc.classList.toggle("pc-dev-mac", d.device === "mac");
+      pc.classList.toggle("pc-dev-phone", d.device === "phone");
+      if (d.device === "phone") { renderPhone(d, strip); return; }
+      const shellName = d.local ? (d.local.shell === "powershell" ? L().pcPsUser : L().pcCmd)
+        : sc.machine.shell === "ibmi" ? L().pc5250(sc.machine.user, sc.machine.host)
+        : sc.machine.shell === "bash" ? (d.device === "mac" ? L().pcMacTerm : L().pcTerm)
+        : sc.machine.shell === "cmd" ? L().pcCmd : L().pcPs;
       lps.textContent = d.local ? d.local.prompt : "";
       if (d.local && !lout.childNodes.length) { L().pcCmdBanner.forEach((x) => lprint(x, "dim")); lprint("", "out"); }
       const meta = (w) => {
@@ -1574,7 +1629,7 @@
         const m = meta(w);
         const g = geo(w, area, k);
         let body, cls = "";
-        if (w === "term") { body = d.local ? lterm : term; cls = "pcw-term"; term.hidden = false; }
+        if (w === "term") { body = d.local ? lterm : term; cls = "pcw-term" + (sc.machine.shell === "ibmi" && !d.local ? " pcw-green" : ""); term.hidden = false; }
         else if (w === "ticket") {
           cls = "pcw-ticket";
           body = el("div", {}, el("p", { class: "pcw-tk-id", text: sc.ticket.id + " · " + sc.ticket.priority + " · " + sc.ticket.from }),
@@ -1596,7 +1651,14 @@
           const msg = lv.deskMsg && lv.deskMsg.app === app.id && lv.deskMsg.lines.length ? el("div", { class: "pc-msg", role: "status" }, lv.deskMsg.lines.map((l) => el("p", { class: "line " + l.kind, text: l.text }))) : null;
           const actRow = acts.length && !lv.closed && working() ? el("div", { class: "acts" }, acts.map((x) => el("button", { type: "button", class: "btn sm", text: x.label, onclick: () => deskAction(app.id, x) }))) : null;
           const eq = app.look ? el("p", { class: "pc-eq" }, el("span", { text: L().equivalent + " " }), el("code", { text: app.look })) : null;
-          if (app.page) {
+          if (app.kind === "5250" && app.page) {
+            cls = "pcw-term pcw-green";
+            body = el("div", { class: "g5250" },
+              el("pre", { class: "g5250-scr" + (app.page.tone ? " " + app.page.tone : "") }, (app.page.screen || []).join("\n")),
+              actRow ? el("div", { class: "g5250-keys" }, acts.map((x) => el("button", { type: "button", class: "g5250-key", onclick: () => deskAction(app.id, x) }, "Enter · " + x.label))) : null,
+              msg,
+              el("p", { class: "g5250-oia" }, el("span", { text: "MA" }), el("span", { text: app.page.url }), el("span", { text: "24 x 80" })));
+          } else if (app.page && /^https?:/.test(app.page.url || "")) {
             cls = "pcw-web";
             const reload = app.actions.find((x) => x.enabled && /reload|recarg|refresh/i.test(x.id + " " + x.label));
             body = el("div", { class: "web" },
@@ -1615,7 +1677,9 @@
             cls = "pcw-app";
             body = el("div", { class: "pcw-cols" },
               el("nav", { class: "pcw-side", "aria-hidden": "true" }, el("span", { class: "on", text: app.title }), el("span", { text: L().pcSideHome })),
-              el("div", { class: "pcw-main" }, el("h3", { text: app.title }), app.fields.length ? fieldsDl(app.fields) : null, actRow, msg, eq));
+              el("div", { class: "pcw-main" }, el("h3", { text: app.title }),
+                app.page ? el("div", { class: "pcw-page " + app.page.tone }, el("p", { class: "pcw-page-h", text: app.page.title }), el("p", { text: app.page.text })) : null,
+                app.fields.length ? fieldsDl(app.fields) : null, actRow, msg, eq));
           }
         }
         const max = (lv.max || []).includes(w);
@@ -1670,7 +1734,19 @@
           el("span", { title: L().pcVolume, role: "img", "aria-label": L().pcVolume }, svg(ICON.vol)),
           el("span", { class: "pc-clockbox", title: L().pcClock(zone()) }, el("span", { class: "pc-clock", "data-clock": "", text: clock() }), el("span", { class: "pc-date", text: deskDate() })),
           el("span", { title: L().pcNotif, role: "img", "aria-label": L().pcNotif }, svg(ICON.bell))));
-      pc.append(taskbar);
+      if (d.device === "mac") {
+        // v0.28: a Mac: the menu bar on top (the app in front, Wi-Fi and the clock) and the dock at the bottom
+        const front = lv.app && meta(lv.app) ? meta(lv.app).title : "Finder";
+        desktopArea.prepend(el("div", { class: "mac-menu" },
+          el("button", { type: "button", class: "mac-logo", "aria-label": L().pcStart, title: L().pcStart, onclick: () => { lv.startOpen = !lv.startOpen; renderDesk(); } }),
+          el("b", { text: front }), ...L().macMenus.map((x) => el("span", { text: x })),
+          el("span", { class: "mac-menu-r" }, el("span", { class: "pc-net pc-net-" + d.net.state, title: netTxt, role: "img", "aria-label": netTxt }, svg(ICON.wifi)),
+            el("button", { type: "button", class: "mac-search", "aria-label": L().pcSearch, title: L().pcSearch, onclick: () => { lv.startOpen = true; renderDesk(); } }, svg(ICON.search)),
+            el("span", { class: "pc-clock", "data-clock": "", text: clock() }))));
+        desktopArea.append(el("div", { class: "mac-dock", role: "toolbar", "aria-label": L().pcWindows }, launch.map((w) => { const m = meta(w); const open = lv.wins.includes(w);
+          return el("button", { type: "button", class: "mac-dock-i" + (open ? " open" : ""), "data-app": w, title: m.title, "aria-label": m.title,
+            onclick: () => { if (open && lv.app === w && !lv.min.includes(w)) minWin(w); else openApp(w); } }, el("span", { class: "pc-glyph", "aria-hidden": "true", text: m.glyph })); })));
+      } else pc.append(taskbar);
       if (lv.app === "term" && working() && !lv.closed && lv.wins.includes("term") && !lv.min.includes("term")) setTimeout(() => (d.local ? linput : input).focus(), 0);
     }
     const stagesList = el("ul", { class: "stages" });

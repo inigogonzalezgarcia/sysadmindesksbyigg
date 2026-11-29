@@ -6884,6 +6884,47 @@
       { id: "app", label: { en: "StockTienda assignments", es: "Asignaciones de StockTienda" }, cmd: "intune app StockTienda" },
     ],
     codes: ["config-fixed", "compliance"],
+    // v0.28: Rocío's phone over screen sharing (she is in Valencia): the home screen with the personal and the work tab, Company
+    // Portal and the work profile in Settings. Enrolling again as a corporate device is a tap she makes once you have retired it.
+    desktop: {
+      device: "phone", modes: ["remote"], host: "Galaxy A55 · R5CX21LQ8KP", domain: "", user: "rcampos",
+      remoteName: { en: "Rocío's phone · screen sharing", es: "Móvil de Rocío · pantalla compartida" },
+      logNote: { en: "A phone keeps no event log you can read here; Intune shows the device's history.", es: "Un móvil no tiene un visor de eventos que puedas leer aquí; Intune muestra el historial del dispositivo." },
+      apps: [
+        { id: "phone", icon: "✆", color: "green", title: { en: "Phone", es: "Teléfono" }, page: { states: [{ title: { en: "Phone", es: "Teléfono" }, text: { en: "Recent calls: Store 07, IT help desk.", es: "Llamadas recientes: Tienda 07, soporte IT." } }] } },
+        { id: "settings", icon: "⚙", color: "grey", title: { en: "Settings · Work profile", es: "Ajustes · Perfil de trabajo" },
+          fields: [
+            { label: { en: "Work profile", es: "Perfil de trabajo" }, states: [
+              { when: { reenrolled: true }, value: { en: "Company-owned device · managed by Contoso", es: "Dispositivo de empresa · gestionado por Contoso" }, tone: "ok" },
+              { when: { retired: true }, value: { en: "Removed: no work profile on this phone", es: "Eliminado: este móvil no tiene perfil de trabajo" }, tone: "warn" },
+              { value: { en: "Personal device with a work profile · managed by Contoso", es: "Dispositivo personal con perfil de trabajo · gestionado por Contoso" }, tone: "bad" }] },
+            { label: { en: "Android", es: "Android" }, value: "15 · One UI 7" },
+          ] },
+        { id: "portal", icon: "▦", color: "blue", work: true, title: { en: "Company Portal", es: "Portal de empresa" },
+          fields: [
+            { label: { en: "This device", es: "Este dispositivo" }, states: [
+              { when: { reenrolled: true }, value: { en: "Corporate-owned, work profile (Contoso COPE - Stores)", es: "Corporativo, perfil de trabajo (Contoso COPE - Stores)" }, tone: "ok" },
+              { when: { retired: true }, value: { en: "Not enrolled: sign in to set it up again", es: "Sin inscribir: inicia sesión para configurarlo otra vez" }, tone: "warn" },
+              { value: { en: "Personal (BYOD work profile)", es: "Personal (perfil de trabajo BYOD)" }, tone: "bad" }] },
+            { label: { en: "Apps for you", es: "Apps para ti" }, states: [
+              { when: { reenrolled: true }, value: { en: "StockTienda, Outlook, Teams: installed", es: "StockTienda, Outlook, Teams: instaladas" }, tone: "ok" },
+              { value: { en: "None available for this device", es: "Ninguna disponible para este dispositivo" }, tone: "bad" }] },
+          ],
+          actions: [
+            { id: "enroll", label: { en: "Set up as a company device (enrollment profile Contoso COPE - Stores)", es: "Configurar como dispositivo de empresa (perfil Contoso COPE - Stores)" },
+              cmd: "onsite enroll \"Contoso COPE - Stores\"", when: { retired: true, reenrolled: false } },
+            { id: "clear", label: { en: "Clear Company Portal's data and reinstall it", es: "Borrar los datos de Portal de empresa y reinstalarlo" }, cmd: "onsite clear", when: { reenrolled: false, retired: false } },
+          ] },
+        { id: "play", icon: "▶", color: "teal", work: true, title: { en: "Play Store (work)", es: "Play Store (trabajo)" },
+          page: { states: [
+            { when: { reenrolled: true }, title: { en: "Work apps", es: "Apps de trabajo" }, text: { en: "StockTienda · Outlook · Teams: installed and up to date.", es: "StockTienda · Outlook · Teams: instaladas y actualizadas." }, tone: "ok" },
+            { title: { en: "No apps for your work profile", es: "No hay apps para tu perfil de trabajo" }, text: { en: "Your organisation has not approved any apps for this device yet.", es: "Tu organización aún no ha aprobado apps para este dispositivo." }, tone: "bad" }] } },
+        { id: "stock", icon: "▤", color: "orange", work: true, when: { reenrolled: true }, title: { en: "StockTienda", es: "StockTienda" },
+          page: { states: [{ title: { en: "Store 07 · Valencia", es: "Tienda 07 · Valencia" }, text: { en: "Inventory count for Friday: ready. Scan the first shelf to start.", es: "Recuento de inventario del viernes: listo. Escanea la primera balda para empezar." }, tone: "ok" }] } },
+        { id: "outlook", icon: "✉", color: "blue", work: true, when: { reenrolled: true }, title: { en: "Outlook", es: "Outlook" },
+          page: { states: [{ title: { en: "Inbox · rcampos@contoso.com", es: "Bandeja de entrada · rcampos@contoso.com" }, text: { en: "Synced just now.", es: "Sincronizado ahora mismo." }, tone: "ok" }] } },
+      ],
+    },
     state: { devSeen: false, notTargeted: false, retired: false, reenrolled: false, typeOk: false, appsOk: false, cacheTried: false },
     commands: [
       { id: "connect", match: /^connect-mggraph\b/, out: ["Welcome to Microsoft Graph!", "", "Connected via delegated access using it.admin@contoso.com", ""] },
@@ -8148,6 +8189,37 @@
       { id: "group", label: { en: "Smart group 'Marketing Macs'", es: "Grupo inteligente «Marketing Macs»" }, cmd: "jamfpro group \"Marketing Macs\"" },
     ],
     codes: ["config-fixed"],
+    // v0.28: Marina's MacBook. Screen sharing or her desk: Self Service, the device management settings and Finder follow what
+    // jamf recon, the smart group and jamf policy do; the terminal is your SSH session.
+    desktop: {
+      device: "mac", domain: "", user: "msoler",
+      remoteName: { en: "Screen sharing · MAC-0019", es: "Compartir pantalla · MAC-0019" },
+      netKind: "wifi",
+      logNote: { en: "macOS keeps its logs in Console (log show); Jamf's own log is /var/log/jamf.log.", es: "macOS guarda sus registros en Consola (log show); el de Jamf está en /var/log/jamf.log." },
+      apps: [
+        { id: "selfservice", icon: "◆", title: { en: "Self Service", es: "Self Service" },
+          page: { url: "Self Service · Contoso", states: [
+            { when: { policyRan: true }, title: { en: "Marketing", es: "Marketing" },
+              text: { en: "Adobe Creative Cloud · Installed. Contoso brand fonts · Installed.", es: "Adobe Creative Cloud · Instalado. Fuentes de marca de Contoso · Instaladas." }, tone: "ok" },
+            { title: { en: "No items available", es: "No hay elementos disponibles" },
+              text: { en: "There is nothing in Self Service for this computer yet.", es: "Todavía no hay nada en Self Service para este ordenador." }, tone: "bad" }] } },
+        { id: "mdm", icon: "⚙", title: { en: "System Settings · Device management", es: "Ajustes del Sistema · Gestión de dispositivos" },
+          fields: [
+            { label: { en: "MDM profile", es: "Perfil MDM" }, value: { en: "Contoso MDM (Jamf Pro) · verified", es: "Contoso MDM (Jamf Pro) · verificado" }, tone: "ok" },
+            { label: { en: "Inventory sent to Jamf", es: "Inventario enviado a Jamf" }, states: [
+              { when: { reconDone: true }, value: { en: "Today (jamf recon)", es: "Hoy (jamf recon)" }, tone: "ok" },
+              { value: { en: "6 days ago, at enrollment", es: "Hace 6 días, al inscribirlo" }, tone: "bad" }] },
+          ] },
+        { id: "finder", icon: "☺", title: { en: "Finder · Applications", es: "Finder · Aplicaciones" }, look: "ls /Applications",
+          fields: [
+            { label: "Adobe Creative Cloud", states: [
+              { when: { policyRan: true }, value: { en: "Installed", es: "Instalado" }, tone: "ok" },
+              { value: { en: "Not there", es: "No está" }, tone: "bad" }] },
+            { label: "Microsoft Teams", value: { en: "Installed", es: "Instalado" } },
+            { label: "Microsoft Outlook", value: { en: "Installed", es: "Instalado" } },
+          ] },
+      ],
+    },
     state: { invSeen: false, groupSeen: false, policySeen: false, reconDone: false, critFixed: false, policyRan: false, verified: false },
     commands: [
       { id: "help", match: /^jamfpro$/, out: ["Jamf Pro console (simulated):", "  jamfpro computer <name>                       inventory record", "  jamfpro group \"<smart group>\"                 criteria and members",
@@ -8864,6 +8936,57 @@
       { id: "msg", label: { en: "System operator messages", es: "Mensajes del operador del sistema" }, cmd: "DSPMSG MSGQ(QSYSOPR)" },
     ],
     codes: ["config-fixed", "user-guidance"],
+    // v0.28: Inés's PC with the 5250 emulator on the sign-on screen. It shows what the system answers her, and she signs on from it.
+    desktop: {
+      host: "PC-FIN-036", user: "irey",
+      logNote: { en: "The sign-on errors are in IBM i itself: QSYSOPR's messages and the history log (DSPMSG, DSPLOG) from your session.", es: "Los errores de inicio de sesión están en el propio IBM i: los mensajes de QSYSOPR y el registro histórico (DSPMSG, DSPLOG) desde tu sesión." },
+      apps: [
+        { id: "emu", icon: "▤", kind: "5250", title: { en: "5250 emulator · CONTOSO400", es: "Emulador 5250 · CONTOSO400" },
+          page: { url: "CONTOSO400", states: [
+            { when: { signedOn: true }, title: "MAIN", tone: "ok", screen: [
+              " CONTABILIDAD                Menú principal                     CONTOSO400",
+              "                                                                 Usuario: IREY",
+              " Seleccione una de las opciones siguientes:",
+              "",
+              "      1. Facturas de proveedores",
+              "      2. Remesa de pagos",
+              "      3. Consultas",
+              "     90. Fin de sesión",
+              "", "", "", "",
+              " Selección o mandato",
+              " ===> _",
+              "",
+              " F3=Salir   F12=Cancelar"] },
+            { when: { enabled: true }, title: "SIGNON", tone: "", screen: [
+              "                                Iniciar sesión",
+              "                         Sistema . . . . :   CONTOSO400",
+              "                         Subsistema  . . :   QINTER",
+              "                         Pantalla  . . . :   QPADEV0042",
+              "",
+              "            Usuario  . . . . . . . . . . . . . .   IREY",
+              "            Contraseña . . . . . . . . . . . . .",
+              "            Programa/procedimiento . . . . . . .",
+              "            Menú . . . . . . . . . . . . . . . .",
+              "            Biblioteca actual  . . . . . . . . .",
+              "", "", "", "", "",
+              "                                          (C) COPYRIGHT CONTOSO 2026."] },
+            { title: "SIGNON", tone: "bad", screen: [
+              "                                Iniciar sesión",
+              "                         Sistema . . . . :   CONTOSO400",
+              "                         Subsistema  . . :   QINTER",
+              "                         Pantalla  . . . :   QPADEV0042",
+              "",
+              "            Usuario  . . . . . . . . . . . . . .   IREY",
+              "            Contraseña . . . . . . . . . . . . .",
+              "            Programa/procedimiento . . . . . . .",
+              "            Menú . . . . . . . . . . . . . . . .",
+              "            Biblioteca actual  . . . . . . . . .",
+              "", "", "", "",
+              " CPF1394: El perfil de usuario IREY no puede iniciar la sesión.",
+              "                                          (C) COPYRIGHT CONTOSO 2026."] }] },
+          actions: [{ id: "signon", label: { en: "Inés signs on (IREY)", es: "Inés inicia la sesión (IREY)" }, cmd: "onsite signon", when: { signedOn: false } }] },
+      ],
+    },
     state: { prfSeen: false, logSeen: false, sysvalSeen: false, enabled: false, pwdReset: false, signedOn: false, verified: false, newProfile: false, newDeleted: false },
     commands: [
       { id: "prf-ok", match: /^dspusrprf\s+(usrprf\()?irey\b/, when: { signedOn: true }, set: { prfSeen: true, verified: true }, out: AS_PRF(true, true, true),

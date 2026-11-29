@@ -150,7 +150,7 @@ test("every desktop app and action is understood whenever it is offered, and the
       assert.ok(start.log.length || start.logNote, sc.id + " event log or a note");
     }
   }
-  assert.deepEqual(SCENARIOS.filter((s) => s.desktop).map((s) => s.id).sort(), ["anyconnect-hotel", "dhcp-scope-full", "disk-full", "dns-intranet", "epm-elevation", "gpo-drive-missing", "intune-bitlocker", "net-err-disabled", "store-label-printer", "teams-no-audio", "tplink-dhcp-clash", "usb-blocked-camera", "win-temp-profile", "win-update-rollback"]);
+  assert.deepEqual(SCENARIOS.filter((s) => s.desktop).map((s) => s.id).sort(), ["android-work-profile", "anyconnect-hotel", "as400-user-disabled", "dhcp-scope-full", "disk-full", "dns-intranet", "epm-elevation", "gpo-drive-missing", "intune-bitlocker", "jamf-policy-not-running", "net-err-disabled", "store-label-printer", "teams-no-audio", "tplink-dhcp-clash", "usb-blocked-camera", "win-temp-profile", "win-update-rollback"]);
 });
 
 test("the desktop falls into the same traps as the console", () => {
@@ -353,4 +353,28 @@ test("v0.27: the user's own desk: remote assistance fails while the PC is off th
   assert.equal(b.state.verified, true);
   assert.equal(E.desktop(b).remote.ok, true);
   assert.ok(r.lines.some((l) => /10\.20\.16\.27/.test(l.text)));
+});
+
+test("v0.28: a phone, a Mac and a 5250 screen: the device, the ways in and what each shows follow the ticket", () => {
+  const ph = byId["android-work-profile"];
+  let d = E.desktop(E.createSession(ph, "es"));
+  assert.equal(d.device, "phone"); assert.deepEqual(d.modes, ["remote"]); assert.equal(d.user, "rcampos");
+  assert.equal(d.names.remote, "Móvil de Rocío · pantalla compartida");
+  assert.ok(!d.apps.some((a) => a.id === "stock"), "no StockTienda before the phone is corporate");
+  const ret = play(ph, ph.solution.slice(0, 3));
+  assert.equal(E.desktop(ret).apps.find((a) => a.id === "portal").actions.find((x) => x.id === "enroll").enabled, true);
+  E.deskAct(ret, "portal", "enroll");
+  assert.equal(ret.state.reenrolled, true);
+  assert.ok(E.desktop(ret).apps.some((a) => a.id === "stock" && a.work));
+  const mac = E.desktop(E.createSession(byId["jamf-policy-not-running"], "en"));
+  assert.equal(mac.device, "mac"); assert.equal(mac.user, "msoler"); assert.deepEqual(mac.modes, ["remote", "desk"]);
+  const as = byId["as400-user-disabled"];
+  const s = E.createSession(as, "es");
+  const emu = () => E.desktop(s).apps.find((a) => a.id === "emu");
+  assert.equal(emu().kind, "5250"); assert.equal(emu().page.screen.length, 16); assert.match(emu().page.screen.join("\n"), /CPF1394/);
+  as.solution.slice(0, 4).forEach((c) => E.run(s, c));
+  assert.doesNotMatch(emu().page.screen.join("\n"), /CPF1394/);
+  E.deskAct(s, "emu", "signon");
+  assert.equal(s.state.signedOn, true);
+  assert.match(emu().page.screen.join("\n"), /Menú principal/);
 });

@@ -446,16 +446,21 @@
       host: d.host || sess.sc.machine.host,
       // v0.27: a desktop can be another machine than the console's (the user's PC on a network ticket): its own signed-in user,
       // its own command prompt (desktop.local) and the things you can only do in person, at the desk (desktop.physical)
-      user: (d.domain || sess.sc.machine.domain) + "\\" + (d.user || sess.sc.machine.user),
+      user: ((dom) => (dom ? dom + "\\" : "") + (d.user || sess.sc.machine.user))(d.domain !== undefined ? d.domain : sess.sc.machine.domain),
       local: d.local ? { shell: d.local.shell || "cmd", prompt: d.local.prompt || "C:\\>" } : null,
       physical: (d.physical || []).map((x) => ({ id: x.id, label: t(x.label, lang), enabled: when(x.when, sess.state, false) })),
-      apps: d.apps.map((a) => {
+      // v0.28: the kind of device (a Windows PC, a phone, a Mac) and the ways in it offers (a phone has no desk you can sit at)
+      device: d.device || "windows",
+      modes: d.modes || ["remote", "desk"],
+      names: { remote: d.remoteName ? t(d.remoteName, lang) : null, desk: d.deskName ? t(d.deskName, lang) : null },
+      apps: d.apps.filter((a) => when(a.when, sess.state, false)).map((a) => {
         const page = a.page ? pick(a.page.states) : null;
         return {
-          id: a.id, icon: a.icon || "▣", title: t(a.title, lang), look: a.look || null,
+          id: a.id, icon: a.icon || "▣", title: t(a.title, lang), look: a.look || null, kind: a.kind || null, work: Boolean(a.work), color: a.color || null,
           fields: (a.fields || []).map((f) => field(f, sess.state, lang)),
           actions: (a.actions || []).map((x) => ({ id: x.id, label: t(x.label, lang), enabled: when(x.when, sess.state, false), cmd: x.cmd })),
-          page: page ? { url: a.page.url, title: t(page.title, lang), text: t(page.text, lang), tone: page.tone || "" } : null,
+          page: page ? { url: a.page.url, title: t(page.title, lang), text: t(page.text, lang), tone: page.tone || "",
+            screen: page.screen ? page.screen.map((x) => t(x, lang)) : null } : null,
         };
       }),
       log: (d.log || []).filter((e) => when(e.when, sess.state, false)).map((e) => ({ level: e.level, time: e.time, source: e.source, id: e.id, text: t(e.text, lang) })),
