@@ -604,9 +604,9 @@ export const TICKET_SEO = {
       skills: ["Read and run an AD report script.", "Understand AD's last logon attributes.", "Fix a date comparison in a script.", "Check the report against Search-ADAccount."] },
   },
   "server-psu-rma": {
-    es: { title: "Servidor con un disco y una fuente averiados", desc: "Practica cómo diagnosticar con racadm un disco y una fuente averiados, abrir el caso con el fabricante y documentarlo en el ticket.",
+    es: { title: "iDRAC: disco y fuente averiados y RMA al fabricante", desc: "Practica cómo hacer el RMA de un servidor Dell: diagnosticar con racadm e iDRAC un disco y una fuente averiados, abrir el caso y documentarlo en el ticket.",
       skills: ["Leer el registro de Lifecycle, los discos y los sensores con racadm.", "Hacer una recogida de SupportAssist para el fabricante.", "Distinguir una pieza averiada de un fallo de alimentación.", "Seguir la reconstrucción de un RAID."] },
-    en: { title: "A server with a failed disk and power supply", desc: "Practise how to diagnose a failed disk and power supply with racadm, open the case with the vendor and document it in the ticket.",
+    en: { title: "Server RMA: failed disk and PSU in Dell iDRAC", desc: "Practise how to RMA a Dell server: diagnose a failed disk and PSU with racadm and iDRAC, collect SupportAssist, open the vendor case and document it.",
       skills: ["Read the Lifecycle log, the disks and the sensors with racadm.", "Run a SupportAssist collection for the vendor.", "Tell a failed part from a power feed fault.", "Follow a RAID rebuild."] },
   },
   "apache-default-page": {
@@ -616,9 +616,9 @@ export const TICKET_SEO = {
       skills: ["Review Apache's available and enabled sites.", "Read a virtual host and what Apache loads.", "Enable a site and reload Apache without downtime.", "Check the page with curl and with the user."] },
   },
   "zabbix-agent-unreachable": {
-    es: { title: "Zabbix: un agente que no responde", desc: "Practica cómo averiguar por qué Zabbix no llega al agente 2 de un servidor Linux, corregirlo y documentarlo en el ticket.",
+    es: { title: "Zabbix agent is not available: el agente no responde", desc: "Practica cómo actuar si Zabbix muestra «Zabbix agent is not available»: revisar el agente 2, Server y ServerActive en Linux y documentarlo en el ticket.",
       skills: ["Leer la interfaz y los problemas de un host en Zabbix.", "Leer el registro del agente 2 de Zabbix.", "Revisar Server y ServerActive en la configuración del agente.", "Comprobar que el problema se resuelve."] },
-    en: { title: "Zabbix: an agent that does not answer", desc: "Practise how to find out why Zabbix cannot reach a Linux server's agent 2, fix it and document it in the ticket.",
+    en: { title: "Zabbix agent is not available on a Linux server", desc: "Practise how to fix 'Zabbix agent is not available' on a Linux server: check agent 2, Server and ServerActive and document it in the ticket.",
       skills: ["Read a host's interface and problems in Zabbix.", "Read the Zabbix agent 2 log.", "Review Server and ServerActive in the agent's configuration.", "Check that the problem resolves."] },
   },
   "hotspot-vouchers": {
