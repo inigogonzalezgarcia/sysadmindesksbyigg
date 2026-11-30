@@ -7,7 +7,7 @@ const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener nor
 
 export const TEAMS_META = {
   path: "/equipos",
-  title: "SysAdmin Desks para equipos de IT · tickets a medida y onboarding",
+  title: "SysAdmin Desks para equipos IT · tickets a medida y onboarding",
   titleEn: "SysAdmin Desks for IT teams · custom tickets and onboarding",
   desc: "Para mesas de soporte y equipos de sistemas: tickets a medida de vuestro entorno con datos ficticios, onboarding por puesto y revisión de notas de trabajo.",
 };
@@ -25,6 +25,14 @@ export function teamsArticle(lang, n) {
   <li><strong>Proveedores de servicios gestionados</strong> que atienden a varios clientes y necesitan que el equipo conozca sus procedimientos.</li>
   <li><strong>Equipos de sistemas</strong> que quieren que sus técnicos suban de nivel: servidores, red, cloud, y casos de decisión para quien empieza a gestionar.</li>
   <li><strong>Centros de formación</strong> que buscan prácticas de soporte realistas para su alumnado.</li>
+</ul>
+
+<h2 id="como-es-un-ticket">Cómo es un ticket de SysAdmin Desks</h2>
+<p>Cada ticket trae la petición del usuario tal como llegaría a la cola, con su SLA; una consola simulada que responde como el equipo real a los comandos que escribes; y una nota de trabajo que se revisa al cerrar: qué has comprobado, qué has cambiado y cómo sabes que está resuelto. Tres ejemplos de áreas distintas:</p>
+<ul>
+  <li><a href="/tickets/ad-lockout">La cuenta que se bloquea cada mañana</a>: Active Directory, el evento 4740 y lo que sigue usando la contraseña antigua.</li>
+  <li><a href="/tickets/server-psu-rma">Un servidor con un disco y una fuente averiados</a>: diagnóstico con iDRAC y racadm, y el RMA al fabricante.</li>
+  <li><a href="/tickets/active-directory">Todos los tickets de Active Directory</a>: altas, bloqueos, replicación, Kerberos y la sincronización con Microsoft 365.</li>
 </ul>
 
 <h2 id="que-incluye">Qué incluye</h2>
@@ -68,6 +76,14 @@ export function teamsArticle(lang, n) {
   <li><strong>Managed service providers</strong> looking after several clients, whose team needs to know each client's procedures.</li>
   <li><strong>Systems teams</strong> who want their technicians to move up: servers, network, cloud, and decision cases for those starting to manage.</li>
   <li><strong>Training centres</strong> looking for realistic support practice for their students.</li>
+</ul>
+
+<h2 id="what-a-ticket-is-like">What a SysAdmin Desks ticket is like</h2>
+<p>Each ticket brings the user's request as it would reach the queue, with its SLA; a simulated console that answers the commands you type like the real machine; and a work note that is reviewed when you close it: what you checked, what you changed and how you know it is solved. Three examples from different areas:</p>
+<ul>
+  <li><a href="/tickets/ad-lockout">The account that locks every morning</a>: Active Directory, event 4740 and whatever is still using the old password.</li>
+  <li><a href="/tickets/server-psu-rma">A server with a failed disk and a failed power supply</a>: diagnosis with iDRAC and racadm, and the RMA to the vendor.</li>
+  <li><a href="/tickets/active-directory">Every Active Directory ticket</a>: new starters, lockouts, replication, Kerberos and the sync to Microsoft 365.</li>
 </ul>
 
 <h2 id="que-incluye-en">What is included</h2>
