@@ -243,6 +243,7 @@ ${seoHead(m, extra)}
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/doc.js" defer></script>
 <script src="/assets/consent.js" defer></script>
+<script src="/assets/xmas.js" defer></script>
 </head>
 <body class="doc">
 <header class="top">
