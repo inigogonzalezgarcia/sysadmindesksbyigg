@@ -175,7 +175,7 @@ function staticPage(file, html) {
     .replace(/\d+ tickets, de becario\/a a CIO/g, `${N()} tickets, de becario/a a CIO`)
     .replace(/\d+ tickets, from intern to CIO/g, `${N()} tickets, from intern to CIO`);
   // the JSON-LD after the counts above, so the FAQPage carries the same numbers as the visible FAQ on the first run
-  const extra = file === "index.html" ? [jsonld(webApp())] : file === "faq.html" ? [jsonld(faqPage(html))]
+  const extra = file === "index.html" ? [jsonld(webApp())] : file === "faq.html" ? [jsonld(faqPage(html)), jsonld({ "@context": "https://schema.org", ...crumbs2("Preguntas frecuentes", "/faq") })]
     : file === "about.html" ? [jsonld(aboutPage())] : file === "help.html" ? [jsonld(helpCrumbs())] : [];
   let out = html.replace(/<html lang="[a-z]+"[^>]*>/, `<html lang="es" data-title-en="${esc(m.titleEn)}">`);
   out = replaceBlock(out, "<!-- seo -->", "<!-- /seo -->", seoHead(m, extra).replace(/\n<!-- \/seo -->$/, ""), file);
