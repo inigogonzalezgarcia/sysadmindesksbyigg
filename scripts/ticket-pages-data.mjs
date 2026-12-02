@@ -6,10 +6,10 @@
 // skills: what the desk practises. The searched tool and command names are fine; never the exact solution steps, the hints or the tempting fix.
 export const TICKET_SEO = {
   "ad-lockout": {
-    es: { title: "Cuenta AD bloqueada cada mañana (evento 4740)", desc: "Practica cómo investigar una cuenta de Active Directory que se bloquea cada mañana, encontrar el origen de los bloqueos y documentarlo en el ticket.",
+    es: { title: "Cuenta AD bloqueada cada mañana (evento 4740)", desc: "Practica cómo investigar una cuenta de AD bloqueada cada mañana, leer los eventos 4740 con Get-WinEvent para hallar el equipo y documentarlo en el ticket.",
       skills: ["Revisar el estado de una cuenta de Active Directory (LockedOut, intentos fallidos) con Get-ADUser y PowerShell (RSAT).", "Leer los eventos de bloqueo (ID 4740) en los controladores de dominio con Get-WinEvent para localizar el equipo de origen.",
         "Distinguir entre desbloquear la cuenta y quitar lo que la bloquea.", "Comprobar que la cuenta sigue desbloqueada antes de cerrar."] },
-    en: { title: "AD account locks every morning (event 4740)", desc: "Practise how to investigate an Active Directory account that locks every morning, find where the lockouts come from and document it in the ticket.",
+    en: { title: "AD account locks every morning (event 4740)", desc: "Practise how to investigate an AD account that locks every morning, read event ID 4740 with Get-WinEvent to find the source and document it in the ticket.",
       skills: ["Check the state of an Active Directory account (LockedOut, bad password count) with Get-ADUser and PowerShell (RSAT).", "Read the lockout events (ID 4740) on the domain controllers with Get-WinEvent to find the source computer.",
         "Tell unlocking the account apart from removing what locks it.", "Check that the account stays unlocked before closing."] },
   },
@@ -406,10 +406,10 @@ export const TICKET_SEO = {
         "Understand the sign-on system values.", "Enable a profile safely."] },
   },
   "sap-printer-sap": {
-    es: { title: "SAP no imprime: soporte desde IT", desc: "Practica cómo averiguar desde IT por qué SAP no imprime los albaranes, coordinarte con Basis y documentarlo en el ticket.",
+    es: { title: "SAP no imprime: soporte desde IT", desc: "Practica cómo ver por qué SAP no imprime albaranes con las órdenes de spool, el dispositivo de salida y la cola de Windows y documentarlo en el ticket.",
       skills: ["Leer las órdenes de spool de SAP y su registro.", "Entender un dispositivo de salida de SAP.",
         "Comprobar la cola y el servicio en el servidor de impresión con PowerShell.", "Pedir a Basis el cambio justo."] },
-    en: { title: "SAP will not print: support from IT", desc: "Practise how to find out from IT why SAP does not print the delivery notes, work with the Basis team and document it in the ticket.",
+    en: { title: "SAP will not print: support from IT", desc: "Practise how to find why SAP won't print delivery notes from spool requests, the output device and the Windows print queue, and document it in the ticket.",
       skills: ["Read SAP spool requests and their log.", "Understand an SAP output device.",
         "Check the queue and the service on the print server with PowerShell.", "Ask Basis for exactly the right change."] },
   },

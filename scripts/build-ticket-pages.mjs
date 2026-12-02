@@ -289,7 +289,7 @@ const T = {
 
 // three tickets to practise next on each ticket page (same technology or the same kind of problem)
 export const RELATED = {
-  "ad-lockout": ["aadc-sync", "ca-blocked", "linux-sssd"],
+  "ad-lockout": ["audit-4740-missing", "aadc-sync", "ca-blocked"],
   "dns-intranet": ["net-err-disabled", "net-wrong-vlan", "vpn-anyconnect"],
   "disk-full": ["print-queue", "laptop-rma", "rhel-var-full"],
   "print-queue": ["net-wrong-vlan", "disk-full", "ad-lockout"],
