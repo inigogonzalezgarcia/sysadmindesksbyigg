@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, SCENARIOS, STATIC, SITE, ticketMeta, faqItems, words, FAMILIES, familyOf, roleAnchor } from "../scripts/build-ticket-pages.mjs";
+import { build, SCENARIOS, STATIC, SITE, EN_TICKETS, ticketMeta, faqItems, words, FAMILIES, familyOf, roleAnchor } from "../scripts/build-ticket-pages.mjs";
 import { TICKET_SEO } from "../scripts/ticket-pages-data.mjs";
 import { createRequire } from "node:module";
 const { LEVELS } = createRequire(import.meta.url)("../public/assets/levels.js");
@@ -166,7 +166,8 @@ test("sitemap: clean URLs, a valid lastmod per URL and every ticket page", () =>
   const x = read("sitemap.xml");
   const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const [, p] of PAGES) assert.ok(locs.includes(SITE + p), "sitemap has " + p);
-  assert.equal(locs.length, PAGES.length);
+  for (const id of EN_TICKETS) assert.ok(locs.includes(`${SITE}/en/tickets/${id}`), "sitemap has /en/tickets/" + id);
+  assert.equal(locs.length, PAGES.length + EN_TICKETS.length);
   assert.ok(!x.includes(".html"), "no .html in the sitemap");
   const mods = [...x.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
   assert.equal(mods.length, locs.length, "a lastmod per URL");
@@ -177,7 +178,7 @@ test("every ticket page links three related tickets that exist, in both language
   for (const sc of SCENARIOS) {
     const html = read(`tickets/${sc.id}.html`);
     for (const h of ["<h2>Tickets relacionados</h2>", "<h2>Related tickets</h2>"]) assert.ok(html.includes(h), sc.id + " " + h);
-    const links = [...html.matchAll(/<ul class="tk-list tk-related">([\s\S]*?)<\/ul>/g)].map((m) => [...m[1].matchAll(/href="\/tickets\/([a-z0-9-]+)"/g)].map((x) => x[1]));
+    const links = [...html.matchAll(/<ul class="tk-list tk-related">([\s\S]*?)<\/ul>/g)].map((m) => [...m[1].matchAll(/href="(?:\/en)?\/tickets\/([a-z0-9-]+)"/g)].map((x) => x[1]));
     assert.equal(links.length, 2, sc.id);
     for (const ids of links) {
       assert.equal(ids.length, 3, sc.id);
@@ -331,4 +332,26 @@ test("v0.25: the documentation pages have the same top menu as the ticket pages,
     assert.ok(h.includes('<script src="assets/doc.js" defer></script>'), f + " loads doc.js for the menu");
   }
   assert.equal(familyOf("vpn-anyconnect").slug, "networking");
+});
+
+test("English ticket pages (pilot): lang en, English title and description, own canonical, hreflang both ways, English first", () => {
+  for (const id of EN_TICKETS) {
+    const sc = SCENARIOS.find((s) => s.id === id), m = ticketMeta(sc);
+    const h = read(`en/tickets/${id}.html`), es = read(`tickets/${id}.html`);
+    assert.ok(h.startsWith("<!doctype html>\n<html lang=\"en\""), id + " lang en");
+    assert.equal(attr(h, /<title>([^<]+)<\/title>/), m.titleEn.replace(/&/g, "&amp;"), id + " English title");
+    assert.equal(attr(h, /<meta name="description" content="([^"]+)">/), TICKET_SEO[id].en.desc.replace(/&/g, "&amp;").replace(/"/g, "&quot;"), id + " English description");
+    assert.ok(TICKET_SEO[id].en.desc.length <= 160, id + " English description length");
+    assert.equal(attr(h, /<link rel="canonical" href="([^"]+)">/), `${SITE}/en/tickets/${id}`, id + " canonical");
+    assert.ok(h.includes('<meta property="og:locale" content="en_GB">'), id + " og:locale");
+    for (const page of [h, es]) {
+      assert.ok(page.includes(`<link rel="alternate" hreflang="es" href="${SITE}/tickets/${id}">`), id + " hreflang es");
+      assert.ok(page.includes(`<link rel="alternate" hreflang="en" href="${SITE}/en/tickets/${id}">`), id + " hreflang en");
+      assert.ok(page.includes(`<link rel="alternate" hreflang="x-default" href="${SITE}/tickets/${id}">`), id + " x-default");
+    }
+    assert.ok(h.indexOf('<article class="en"') < h.indexOf('<article class="es"'), id + " English first");
+    assert.ok(jsonLd(h).some((j) => j["@type"] === "BreadcrumbList" && j.itemListElement[3].item === `${SITE}/en/tickets/${id}`), id + " English breadcrumbs");
+  }
+  const others = SCENARIOS.filter((s) => !EN_TICKETS.includes(s.id));
+  assert.ok(others.every((s) => !read(`tickets/${s.id}.html`).includes('hreflang="en"')), "no hreflang on tickets without an English page");
 });

@@ -6,11 +6,13 @@
   function save(v) { try { localStorage.setItem("sd.lang", JSON.stringify(v)); } catch (e) { /* private mode */ } }
   var asked = null;
   try { asked = new URLSearchParams(location.search).get("lang"); } catch (e) { /* old browser */ }
-  var lang = asked === "es" || asked === "en" ? asked : location.hash === "#en" ? "en" : load();
+  // an English page (/en/tickets/...) opens in English unless ?lang= asks otherwise
+  var page = document.documentElement.getAttribute("data-page-lang");
+  var lang = asked === "es" || asked === "en" ? asked : page === "en" || location.hash === "#en" ? "en" : load();
   if (lang !== "es" && lang !== "en") lang = (navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en";
   var btn = document.getElementById("doc-lang");
   // the <title> in the HTML is the Spanish one (the default visible language); English uses data-title-en, or the H1
-  var titleEs = document.title, titleEn = document.documentElement.getAttribute("data-title-en");
+  var titleEs = document.documentElement.getAttribute("data-title-es") || document.title, titleEn = document.documentElement.getAttribute("data-title-en");
   function apply() {
     document.body.classList.remove("doc-es", "doc-en");
     document.body.classList.add("doc-" + lang);

@@ -18,17 +18,17 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ad-lockout</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/dns-intranet</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/disk-full</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/print-queue</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/print-queue</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/mailbox-full</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/intune-bitlocker</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/vpn-anyconnect</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/vpn-anyconnect</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/m365-licence</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/shared-mailbox</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/aadc-sync</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/veeam-job</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/mecm-app</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/rhel-var-full</loc><lastmod>2026-11-14</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/citrix-session</loc><lastmod>2026-11-19</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/citrix-session</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ca-blocked</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sso-saml</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/linux-sssd</loc><lastmod>2026-11-14</lastmod></url>
@@ -50,7 +50,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/dhcp-scope-full</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ntfs-access-denied</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ups-no-alert</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/android-work-profile</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/android-work-profile</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/iphone-no-policies</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/retail-new-starter</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/anyconnect-hotel</loc><lastmod>2026-11-13</lastmod></url>
@@ -90,7 +90,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ups-runtime-low</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/zabbix-pos-down</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/omada-guest-wifi</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ps-ad-weekly-report</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ps-ad-weekly-report</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/server-psu-rma</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/apache-default-page</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/zabbix-agent-unreachable</loc><lastmod>2026-11-29</lastmod></url>
@@ -212,4 +212,9 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/divestiture-tenant-split</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/three-year-board-plan</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ransomware-board</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/vpn-anyconnect</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/android-work-profile</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/print-queue</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/citrix-session</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/ps-ad-weekly-report</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>
