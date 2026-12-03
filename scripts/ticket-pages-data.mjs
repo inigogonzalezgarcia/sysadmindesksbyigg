@@ -198,7 +198,7 @@ export const TICKET_SEO = {
         "Open an RMA with a support contract and advance replacement.", "Close the loop: check redundancy and return the part."] },
   },
   "leaver-return": {
-    es: { title: "Baja: devolución y borrado de portátil y móvil", desc: "Practica cómo recuperar el equipo de una baja que teletrabaja: recogida, comprobación, borrado e inventario, y documentarlo en el ticket.",
+    es: { title: "Offboarding: devolver y borrar portátil y móvil", desc: "Practica cómo recuperar el equipo de una baja que teletrabaja: recogida, comprobación, borrado e inventario, y documentarlo en el ticket.",
       skills: ["Saber qué tiene asignado una baja a partir del registro de activos.", "Organizar una recogida por mensajería y seguir el envío.",
         "Borrar dispositivos gestionados con Intune en el momento adecuado.", "Mantener el registro de activos fiel a la realidad."] },
     en: { title: "Leaver offboarding: return and wipe devices", desc: "Practise how to recover the equipment of a remote leaver: courier collection, checking it on arrival, the wipe and the inventory, and document it.",
