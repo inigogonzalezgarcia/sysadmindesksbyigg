@@ -658,7 +658,7 @@ export const TICKET_SEO = {
       skills: ["Read the Nagios log: SOFT and HARD states.", "Review hosts, templates and parents in the objects.", "Check and reload the configuration.", "Tell a brief blip from a real outage."] },
   },
   "rdp-nla-denied": {
-    es: { title: "Escritorio remoto denegado por GPO", desc: "Practica cómo averiguar por qué el escritorio remoto rechaza al service desk tras una GPO nueva, corregirlo y documentarlo en el ticket.",
+    es: { title: "RDP denegado por GPO (NLA): escritorio remoto", desc: "Practica cómo averiguar por qué el escritorio remoto rechaza al service desk tras una GPO nueva, corregirlo y documentarlo en el ticket.",
       skills: ["Leer los eventos 4625 y 4624 de un servidor.", "Leer los derechos de usuario de una GPO.", "Dar acceso con el grupo que la GPO permite.", "Entender los tickets de Kerberos y los grupos nuevos."] },
     en: { title: "Remote Desktop denied by a GPO", desc: "Practise how to find out why Remote Desktop refuses the service desk after a new GPO, fix it and document it in the ticket.",
       skills: ["Read a server's 4625 and 4624 events.", "Read a GPO's user rights assignments.", "Give access through the group the GPO allows.", "Understand Kerberos tickets and new groups."] },
@@ -784,7 +784,7 @@ export const TICKET_SEO = {
       skills: ["Read a Catalyst switch's log.", "Make sense of MAC addresses jumping between ports.", "Review the spanning tree settings of desk ports.", "Check the next hour with the user."] },
   },
   "tanium-stale-endpoint": {
-    es: { title: "Tanium: un equipo con datos de hace semanas", desc: "Practica cómo averiguar por qué Tanium enseña datos antiguos de un equipo, corregirlo y documentarlo en el ticket.",
+    es: { title: "Tanium: un equipo con datos de hace semanas", desc: "Practica gratis: Tanium enseña datos de hace 3 semanas de un equipo. Averigua por qué en la consola y el cliente, corrígelo y documéntalo en el ticket.",
       skills: ["Ver el registro de un equipo en la consola de Tanium.", "Medir si es un equipo o toda la flota.", "Leer el registro y la configuración del cliente.", "Comprobar con una pregunta actual."] },
     en: { title: "Tanium: an endpoint with weeks-old data", desc: "Practise how to find out why Tanium shows old data for one endpoint, fix it and document it in the ticket.",
       skills: ["See an endpoint's registration in the Tanium console.", "Measure whether it is one machine or the fleet.", "Read the client's log and settings.", "Check with a fresh question."] },
