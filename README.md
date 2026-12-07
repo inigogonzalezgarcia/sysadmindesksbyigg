@@ -27,6 +27,21 @@ Courses explain the theory. The job is a user who cannot work, a clock that keep
 4. **Prove it works** and write the work note.
 5. **Get your score** and an example note to compare with yours.
 
+## Practice tickets
+
+Every ticket has its own page with the symptom as the user tells it and what you practise: [all the tickets](https://sysadmindesksbyigg.pages.dev/tickets/) (in Spanish, with English inside). Some are also in English:
+
+- [Cisco AnyConnect: Certificate Validation Failure](https://sysadmindesksbyigg.pages.dev/en/tickets/vpn-anyconnect)
+- [Print queue stuck (Print Spooler)](https://sysadmindesksbyigg.pages.dev/en/tickets/print-queue)
+- [Android without work apps: work profile](https://sysadmindesksbyigg.pages.dev/en/tickets/android-work-profile)
+- [The CRM in Citrix stays on 'Starting...'](https://sysadmindesksbyigg.pages.dev/en/tickets/citrix-session)
+- [Active Directory report shows no inactive users](https://sysadmindesksbyigg.pages.dev/en/tickets/ps-ad-weekly-report)
+- [AD account locks every morning (event 4740)](https://sysadmindesksbyigg.pages.dev/en/tickets/ad-lockout)
+- [SAP will not print: support from IT](https://sysadmindesksbyigg.pages.dev/en/tickets/sap-printer-sap)
+- [AS400 (IBM i): user profile disabled](https://sysadmindesksbyigg.pages.dev/en/tickets/as400-user-disabled)
+- [Zabbix agent is not available on a Linux server](https://sysadmindesksbyigg.pages.dev/en/tickets/zabbix-agent-unreachable)
+- [PowerShell remote inventory script to CSV](https://sysadmindesksbyigg.pages.dev/en/tickets/ps-inventory-csv)
+
 ## From intern to CIO
 
 The tickets follow a career path: 193 tickets, from intern to CIO. Start with locked accounts and full disks, move up to servers, networks, cloud and pipelines, and finish deciding the group's strategy before the Board.

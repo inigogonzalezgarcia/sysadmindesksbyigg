@@ -68,7 +68,8 @@ const TICKETS_INDEX = { path: "/tickets/", title: "Tickets para practicar soport
 export const ticketPath = (sc) => "/tickets/" + sc.id;
 // English ticket pages at /en/tickets/<id> (lang="en", English title, description and canonical, hreflang both ways):
 // a pilot with the tickets people search for in English most (Search Console, late Nov 2026); the rest once it works
-export const EN_TICKETS = ["vpn-anyconnect", "android-work-profile", "print-queue", "citrix-session", "ps-ad-weekly-report"];
+export const EN_TICKETS = ["vpn-anyconnect", "android-work-profile", "print-queue", "citrix-session", "ps-ad-weekly-report",
+  "ad-lockout", "sap-printer-sap", "as400-user-disabled", "zabbix-agent-unreachable", "ps-inventory-csv"];
 export const enTicketPath = (sc) => "/en/tickets/" + sc.id;
 const hasEn = (id) => EN_TICKETS.includes(id);
 // <title> of a ticket page: the SEO title of the desk if it has one (the words people search), else the ticket title;
@@ -164,9 +165,15 @@ ${LEVELS.map((l, c) => `  <li><a class="tk-fam" href="/tickets/#${roleAnchor(c, 
 </ul>
 </nav>`;
 }
+// the tickets that have an English page, linked from the home page and about.html so search engines find them from "/"
+function enList() {
+  const items = EN_TICKETS.map((id) => SCENARIOS.find((sc) => sc.id === id)).filter(Boolean)
+    .map((sc) => `    <li><a href="${enTicketPath(sc)}">${esc((TICKET_SEO[sc.id].en && TICKET_SEO[sc.id].en.title) || tx(sc.title, "en"))}</a></li>`);
+  return `<section class="en-tickets" lang="en">\n  <h3>Practice tickets in English</h3>\n  <ul>\n${items.join("\n")}\n  </ul>\n</section>`;
+}
 function deskList(lang) {
   // v0.23: below the roles, the families by technology, so the home page links each family page (real links, not #anchors)
-  return roleNav(lang) + `\n<h3>${T[lang].techH}</h3>\n` + famNav(lang, null, T[lang].techH) + `\n<p><a href="/tickets/">${esc(T[lang].allN(N()))}</a></p>`;
+  return roleNav(lang) + `\n<h3>${T[lang].techH}</h3>\n` + famNav(lang, null, T[lang].techH) + `\n<p><a href="/tickets/">${esc(T[lang].allN(N()))}</a></p>\n` + enList();
 }
 
 function replaceBlock(html, start, end, body, file) {

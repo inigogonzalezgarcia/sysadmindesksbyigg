@@ -116,7 +116,7 @@ export const TICKET_SEO = {
         "Free resources on a production server without breaking anything.", "Check that the site answers and leave the follow-up."] },
   },
   "citrix-session": {
-    es: { title: "Citrix Workspace: app stuck on Starting (Iniciando)", desc: "Practica gratis: el CRM en Citrix Workspace se queda en «Iniciando...» (Starting...) para un solo usuario. Revisa sus sesiones con PowerShell de Citrix.",
+    es: { title: "Citrix Workspace: app stuck on Starting", desc: "Practica gratis: el CRM en Citrix Workspace se queda en «Iniciando...» (Starting...) para un solo usuario. Revisa sus sesiones con PowerShell de Citrix.",
       skills: ["Buscar las sesiones de un usuario en Citrix Virtual Apps and Desktops.", "Trabajar desde el Delivery Controller con PowerShell de Citrix.",
         "Entender por qué afecta a un usuario y no a sus compañeros.", "Comprobar que el usuario vuelve a abrir el CRM."] },
     en: { desc: "Free practice: the CRM in Citrix Workspace stays on Starting... for one user only. Check their sessions with Citrix PowerShell and document it.",
@@ -616,7 +616,7 @@ export const TICKET_SEO = {
       skills: ["Review Apache's available and enabled sites.", "Read a virtual host and what Apache loads.", "Enable a site and reload Apache without downtime.", "Check the page with curl and with the user."] },
   },
   "zabbix-agent-unreachable": {
-    es: { title: "Zabbix agent is not available: el agente no responde", desc: "Practica cómo actuar si Zabbix muestra «Zabbix agent is not available»: revisar el agente 2, Server y ServerActive en Linux y documentarlo en el ticket.",
+    es: { title: "Zabbix agent is not available (Linux)", desc: "Practica cómo actuar si Zabbix muestra «Zabbix agent is not available»: revisar el agente 2, Server y ServerActive en Linux y documentarlo en el ticket.",
       skills: ["Leer la interfaz y los problemas de un host en Zabbix.", "Leer el registro del agente 2 de Zabbix.", "Revisar Server y ServerActive en la configuración del agente.", "Comprobar que el problema se resuelve."] },
     en: { title: "Zabbix agent is not available on a Linux server", desc: "Practise how to fix 'Zabbix agent is not available' on a Linux server: check agent 2, Server and ServerActive and document it in the ticket.",
       skills: ["Read a host's interface and problems in Zabbix.", "Read the Zabbix agent 2 log.", "Review Server and ServerActive in the agent's configuration.", "Check that the problem resolves."] },
@@ -658,7 +658,7 @@ export const TICKET_SEO = {
       skills: ["Read the Nagios log: SOFT and HARD states.", "Review hosts, templates and parents in the objects.", "Check and reload the configuration.", "Tell a brief blip from a real outage."] },
   },
   "rdp-nla-denied": {
-    es: { title: "RDP denegado por GPO (NLA): escritorio remoto", desc: "Practica cómo averiguar por qué el escritorio remoto rechaza al service desk tras una GPO nueva, corregirlo y documentarlo en el ticket.",
+    es: { title: "RDP denegado por GPO (NLA): escritorio remoto", desc: "Practica gratis: RDP rechaza al service desk tras una GPO nueva. Averigua por qué deniega el escritorio remoto, corrígelo y documéntalo en el ticket.",
       skills: ["Leer los eventos 4625 y 4624 de un servidor.", "Leer los derechos de usuario de una GPO.", "Dar acceso con el grupo que la GPO permite.", "Entender los tickets de Kerberos y los grupos nuevos."] },
     en: { title: "Remote Desktop denied by a GPO", desc: "Practise how to find out why Remote Desktop refuses the service desk after a new GPO, fix it and document it in the ticket.",
       skills: ["Read a server's 4625 and 4624 events.", "Read a GPO's user rights assignments.", "Give access through the group the GPO allows.", "Understand Kerberos tickets and new groups."] },
