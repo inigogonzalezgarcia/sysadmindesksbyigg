@@ -28914,8 +28914,8 @@
       id: "INC-20814", from: "Andrés Urquijo (Contoso Markets)", priority: "P1",
       subject: { en: "No email in or out since 08:47: the trade confirmations are not leaving", es: "Sin correo de entrada ni de salida desde las 08:47: las confirmaciones de operaciones no salen" },
       body: {
-        en: "It's 09:25 on Tuesday and nobody in the group has received or sent an email since 08:47. On the trading floor the confirmations to our institutional clients are stuck in the outbox, and they have to go out today. Nobody has told us anything yet. I need to know who is leading this, what you are doing about Markets and when I will hear from you again.",
-        es: "Son las 09:25 del martes y nadie en el grupo ha recibido ni enviado un correo desde las 08:47. En la sala de trading las confirmaciones a nuestros clientes institucionales están atascadas en la bandeja de salida, y tienen que salir hoy. Nadie nos ha dicho nada todavía. Necesito saber quién lleva esto, qué hacéis con Markets y cuándo vuelvo a saber de vosotros.",
+        en: "It's 09:25 on Monday and nobody in the group has received or sent an email since 08:47. On the trading floor the confirmations to our institutional clients are stuck in the outbox, and they have to go out today. Nobody has told us anything yet. I need to know who is leading this, what you are doing about Markets and when I will hear from you again.",
+        es: "Son las 09:25 del lunes y nadie en el grupo ha recibido ni enviado un correo desde las 08:47. En la sala de trading las confirmaciones a nuestros clientes institucionales están atascadas en la bandeja de salida, y tienen que salir hoy. Nadie nos ha dicho nada todavía. Necesito saber quién lleva esto, qué hacéis con Markets y cuándo vuelvo a saber de vosotros.",
       },
     },
     intro: CASE_INTRO(
@@ -28934,7 +28934,7 @@
         { label: { en: "Calls to the service desk", es: "Llamadas al service desk" }, value: { en: "160 by 09:25", es: "160 a las 09:25" } },
       ],
       docs: [
-        { id: "timeline", key: true, button: { en: "Timeline", es: "Línea temporal" }, title: { en: "Timeline of INC-20814 (Tuesday)", es: "Línea temporal de INC-20814 (martes)" },
+        { id: "timeline", key: true, button: { en: "Timeline", es: "Línea temporal" }, title: { en: "Timeline of INC-20814 (Monday)", es: "Línea temporal de INC-20814 (lunes)" },
           text: {
             en: ["08:47  last email received in Exchange Online from outside.",
               "08:52  first calls: Outlook stuck on 'sending'.",

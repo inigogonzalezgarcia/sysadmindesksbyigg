@@ -528,7 +528,7 @@ function ticketArticle(sc, lang) {
 <h1>${esc(seo.h1 || tx(sc.title, lang))}</h1>
 <p class="lead-p">${esc(seo.desc)}</p>
 <ul class="tk-meta">
-  <li>${esc(LEVEL[lang](sc.level))}</li>
+  <li>${esc(`${lang === "es" ? "Nivel" : "Level"} ${sc.career ?? 0} · ${t.famLevel(sc.career ?? 0)}`)}</li>
   <li>${esc(tx(sc.topic, lang))}</li>
   <li>${esc(t.prio(sc.ticket.priority))}</li>
   <li>${esc(t.mins(sc.minutes))}</li>
