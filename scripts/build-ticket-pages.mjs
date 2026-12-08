@@ -112,7 +112,7 @@ function seoHead(m, extra) {
     `<meta property="og:image" content="${SITE}/assets/og.png">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
-    `<meta property="og:image:alt" content="SysAdmin Desks: simulador gratuito de soporte IT · free IT support simulator">`,
+    `<meta property="og:image:alt" content="${en ? "SysAdmin Desks: free IT support simulator" : "SysAdmin Desks: simulador gratuito de soporte IT · free IT support simulator"}">`,
     `<meta property="og:locale" content="${en ? "en_GB" : "es_ES"}">`,
     `<meta property="og:locale:alternate" content="${en ? "es_ES" : "en_GB"}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
