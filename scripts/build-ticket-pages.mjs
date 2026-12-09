@@ -50,7 +50,7 @@ const jsonld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj
 // the static pages: Spanish title and description (the default visible language), English title for doc.js
 export const STATIC = {
   "index.html": { path: "/", title: "SysAdmin Desks · simulador gratuito de soporte IT", titleEn: "SysAdmin Desks · free IT support simulator",
-    desc: `Practica soporte IT gratis en el navegador: ${N()} tickets de Active Directory, Microsoft 365, redes, RMA, Linux y SQL Server, con consola y nota de trabajo.` },
+    desc: `SysAdmin Desks (SysDesks): practica soporte IT gratis en el navegador con ${N()} tickets de Active Directory, Microsoft 365, redes, RMA, Linux y SQL Server.` },
   "help.html": { path: "/help", title: "Ayuda · cómo practicar soporte IT en SysAdmin Desks", titleEn: "Help · how to practise IT support on SysAdmin Desks",
     desc: "Cómo funciona SysAdmin Desks: empezar, resolver un ticket de principio a fin, el SLA, la puntuación, la consola, el directorio y qué hacer si algo falla." },
   "terms.html": { path: "/terms", title: "Términos de uso · SysAdmin Desks by IGG", titleEn: "Terms of use · SysAdmin Desks by IGG",
@@ -58,7 +58,7 @@ export const STATIC = {
   "privacy.html": { path: "/privacy", title: "Política de privacidad · SysAdmin Desks by IGG", titleEn: "Privacy policy · SysAdmin Desks by IGG",
     desc: "Política de privacidad de SysAdmin Desks by IGG: qué datos se guardan, para qué, durante cuánto tiempo y cuáles son tus derechos." },
   "about.html": { path: "/about", title: "Qué es SysAdmin Desks · simulador de soporte IT gratis", titleEn: "What SysAdmin Desks is · free IT support simulator",
-    desc: "Simulador gratuito de mesa de soporte IT en el navegador: qué es, para quién, cómo se corrige cada ticket y lo que no es. Sin instalar nada." },
+    desc: "SysAdmin Desks (SysDesks), simulador gratuito de soporte IT en el navegador: qué es, para quién, cómo se corrige cada ticket. Sin instalar nada." },
   "faq.html": { path: "/faq", title: "Preguntas frecuentes · SysAdmin Desks, simulador soporte IT", titleEn: "FAQ · SysAdmin Desks, the IT support simulator",
     desc: "¿Es gratis? ¿Qué tickets hay? ¿Se guarda el progreso? Respuestas sobre SysAdmin Desks, el simulador de soporte IT para practicar help desk." },
 };
