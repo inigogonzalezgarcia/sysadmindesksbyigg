@@ -214,7 +214,7 @@ export const TICKET_SEO = {
         "Record devices in the asset register with their asset tags.", "Open a case with the vendor when something does not arrive as it should."] },
   },
   "starter-desk-ready": {
-    es: { title: "Nueva incorporación que no puede iniciar sesión", desc: "Practica cómo resolver el primer día de una incorporación que no puede entrar en Windows ni en las carpetas de su equipo, y documentarlo en el ticket.",
+    es: { title: "«Su cuenta está deshabilitada» en Windows", desc: "Practica gratis: Windows no deja entrar el primer día y dice «su cuenta está deshabilitada». Resuélvelo en el simulador y documéntalo.",
       skills: ["Revisar una cuenta de Active Directory recién creada con Get-ADUser.", "Comparar los grupos de un usuario con los de un compañero del mismo equipo.",
         "Separar un problema de contraseña de uno de la propia cuenta.", "Comprobar la cuenta antes de avisar al responsable."] },
     en: { title: "New starter cannot sign in on day one", desc: "Practise how to sort out a new starter's first day when they cannot sign in to Windows or open their team's folders, and document it in the ticket.",

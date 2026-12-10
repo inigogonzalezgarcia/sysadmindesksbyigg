@@ -17,7 +17,7 @@ const attr = (h, re) => (h.match(re) || [])[1];
 const jsonLd = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 // descriptions tuned to a query people really search: aadc-sync for "azure ad connect sync status" (position 2, Nov 2026);
 // disk-full, print-queue, dns-intranet and mailbox-full for the command names people search (Nov 2026); tanium-stale-endpoint (Dec 2026)
-const SEARCH_TUNED = new Set(["aadc-sync", "vpn-anyconnect", "disk-full", "print-queue", "dns-intranet", "mailbox-full", "intune-bitlocker", "epm-elevation", "citrix-session", "win-temp-profile", "apache-default-page", "ps-inventory-csv", "android-work-profile", "tanium-stale-endpoint", "rdp-nla-denied"]);
+const SEARCH_TUNED = new Set(["aadc-sync", "vpn-anyconnect", "disk-full", "print-queue", "dns-intranet", "mailbox-full", "intune-bitlocker", "epm-elevation", "citrix-session", "win-temp-profile", "apache-default-page", "ps-inventory-csv", "android-work-profile", "tanium-stale-endpoint", "rdp-nla-denied", "starter-desk-ready"]);
 const PAGES = Object.entries(STATIC).map(([f, m]) => [f, m.path])
   .concat([["equipos.html", "/equipos"], ["tickets/index.html", "/tickets/"]], FAMILIES.map((f) => [`tickets/${f.slug}.html`, "/tickets/" + f.slug]),
     SCENARIOS.map((sc) => [`tickets/${sc.id}.html`, "/tickets/" + sc.id]));
@@ -128,11 +128,14 @@ test("the home page has a static, bilingual intro with real desks and links, and
   assert.ok(read("about.html").includes('<h2 id="tickets">Tickets para practicar</h2>'), "about lists the tickets");
 });
 
+// a ticket's two languages: on one page, or on its Spanish and English URLs for the tickets with an English page
+const both = (id) => read(`tickets/${id}.html`) + (EN_TICKETS.includes(id) ? read(`en/tickets/${id}.html`) : "");
+
 test("a public page per desk: title, description, CTA, guide, and nothing that gives the ticket away", () => {
   assert.deepEqual(Object.keys(TICKET_SEO).sort(), SCENARIOS.map((s) => s.id).sort(), "SEO copy for every desk and no other");
   const index = read("tickets/index.html");
   for (const sc of SCENARIOS) {
-    const h = read(`tickets/${sc.id}.html`);
+    const h = both(sc.id);
     const m = ticketMeta(sc);
     for (const [lang, t, long, short] of [["es", m.title, " · práctica de soporte IT", " · práctica IT"], ["en", m.titleEn, " · IT support practice", " · IT practice"]]) {
       const base = TICKET_SEO[sc.id][lang].title || sc.title[lang];
@@ -176,7 +179,7 @@ test("sitemap: clean URLs, a valid lastmod per URL and every ticket page", () =>
 
 test("every ticket page links three related tickets that exist, in both languages", () => {
   for (const sc of SCENARIOS) {
-    const html = read(`tickets/${sc.id}.html`);
+    const html = both(sc.id);
     for (const h of ["<h2>Tickets relacionados</h2>", "<h2>Related tickets</h2>"]) assert.ok(html.includes(h), sc.id + " " + h);
     const links = [...html.matchAll(/<ul class="tk-list tk-related">([\s\S]*?)<\/ul>/g)].map((m) => [...m[1].matchAll(/href="(?:\/en)?\/tickets\/([a-z0-9-]+)"/g)].map((x) => x[1]));
     assert.equal(links.length, 2, sc.id);
@@ -334,7 +337,7 @@ test("v0.25: the documentation pages have the same top menu as the ticket pages,
   assert.equal(familyOf("vpn-anyconnect").slug, "networking");
 });
 
-test("English ticket pages (pilot): lang en, English title and description, own canonical, hreflang both ways, English first", () => {
+test("English ticket pages (pilot): lang en, English title and description, own canonical, hreflang both ways, one language per URL", () => {
   for (const id of EN_TICKETS) {
     const sc = SCENARIOS.find((s) => s.id === id), m = ticketMeta(sc);
     const h = read(`en/tickets/${id}.html`), es = read(`tickets/${id}.html`);
@@ -349,7 +352,11 @@ test("English ticket pages (pilot): lang en, English title and description, own 
       assert.ok(page.includes(`<link rel="alternate" hreflang="en" href="${SITE}/en/tickets/${id}">`), id + " hreflang en");
       assert.ok(page.includes(`<link rel="alternate" hreflang="x-default" href="${SITE}/tickets/${id}">`), id + " x-default");
     }
-    assert.ok(h.indexOf('<article class="en"') < h.indexOf('<article class="es"'), id + " English first");
+    assert.ok(!h.includes('<article class="es"') && (h.match(/<h1>/g) || []).length === 1, id + " only the English article, one H1");
+    assert.ok(!es.includes('<article class="en"') && (es.match(/<h1>/g) || []).length === 1, id + " only the Spanish article on the Spanish page");
+    assert.ok(es.includes(`<a href="/en/tickets/${id}" hreflang="en" lang="en">Read this ticket in English</a>`), id + " Spanish page links to English");
+    assert.ok(h.includes(`<a href="/tickets/${id}" hreflang="es" lang="es">Leer este ticket en español</a>`), id + " English page links back");
+    assert.ok(h.includes(` data-only="en" data-alt="/tickets/${id}"`) && es.includes(` data-only="es" data-alt="/en/tickets/${id}"`), id + " the switch goes to the other URL");
     assert.ok(jsonLd(h).some((j) => j["@type"] === "BreadcrumbList" && j.itemListElement[3].item === `${SITE}/en/tickets/${id}`), id + " English breadcrumbs");
   }
   const others = SCENARIOS.filter((s) => !EN_TICKETS.includes(s.id));

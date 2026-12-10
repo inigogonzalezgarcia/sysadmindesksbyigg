@@ -33,7 +33,9 @@ test("every static page has both languages, the strict CSP and no inline code", 
     const h = withoutJsonLd(read(f), f);
     assert.ok(h.includes(`content="${CSP}"`), f + " CSP");
     assert.ok(/<article class="es" lang="es">[\s\S]*<h1>/.test(h), f + " Spanish article");
-    assert.ok(/<article class="en" lang="en" id="en">[\s\S]*<h1>/.test(h), f + " English article");
+    // a ticket with its own English page carries only Spanish here, and links to the English URL
+    if (h.includes(' data-only="es"')) assert.ok(!h.includes('<article class="en"') && /href="\/en\/tickets\/[a-z0-9-]+" hreflang="en"/.test(h), f + " one language, link to English");
+    else assert.ok(/<article class="en" lang="en" id="en">[\s\S]*<h1>/.test(h), f + " English article");
     assert.ok(h.includes(`<script src="${f.includes("/") ? "/" : ""}assets/doc.js" defer></script>`), f + " doc.js");
     assert.ok(!/<script>(?!<\/script>)/.test(h) && !/<script(?![^>]*\bsrc=)[^>]*>/.test(h), f + " inline script");
     assert.ok(!/\sstyle=|<style/.test(h), f + " inline style");

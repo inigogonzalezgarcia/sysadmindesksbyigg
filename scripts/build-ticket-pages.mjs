@@ -254,7 +254,7 @@ ${topMenu()}
 function shell(m, mainHtml, current, extra) {
   const nav = [["/tickets/", "Tickets", "Tickets", "tickets"], ["/about", "Qué es", "About"], ["/help", "Ayuda", "Help"], ["/faq", "Preguntas frecuentes", "FAQ"]];
   return `<!doctype html>
-${m.lang === "en" ? `<html lang="en" data-title-en="${esc(m.titleEn)}" data-title-es="${esc(m.titleEs)}" data-page-lang="en">` : `<html lang="es" data-title-en="${esc(m.titleEn)}">`}
+${m.lang === "en" ? `<html lang="en" data-title-en="${esc(m.titleEn)}" data-title-es="${esc(m.titleEs)}" data-page-lang="en"${m.alt ? ` data-only="en" data-alt="${m.alt}"` : ""}>` : `<html lang="es" data-title-en="${esc(m.titleEn)}"${m.alt ? ` data-only="es" data-alt="${m.alt}"` : ""}>`}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -517,7 +517,10 @@ function relatedList(sc, lang) {
 // the personal site serves English at /guias/ and Spanish at /es/guias/
 const guideFor = (url, lang) => lang === "es" ? url.replace("github.io/guias/", "github.io/es/guias/") : url;
 
-function ticketArticle(sc, lang) {
+// the tickets with an English page have one language per URL: a link under the first button goes to the other one
+const OTHER = { es: (sc) => `<p class="fine"><a href="${enTicketPath(sc)}" hreflang="en" lang="en">Read this ticket in English</a></p>`,
+  en: (sc) => `<p class="fine"><a href="${ticketPath(sc)}" hreflang="es" lang="es">Leer este ticket en español</a></p>` };
+function ticketArticle(sc, lang, other = false) {
   const t = T[lang], seo = TICKET_SEO[sc.id][lang];
   const r = sc.requester || {};
   const from = r.name ? `${tx(r.name, lang)}${r.team ? " (" + tx(r.team, lang) + ")" : ""}` : sc.ticket.from;
@@ -533,7 +536,7 @@ function ticketArticle(sc, lang) {
   <li>${esc(t.prio(sc.ticket.priority))}</li>
   <li>${esc(t.mins(sc.minutes))}</li>
 </ul>
-<p class="tk-cta"><a class="btn tk-btn" href="${cta}">${t.cta}</a></p>
+<p class="tk-cta"><a class="btn tk-btn" href="${cta}">${t.cta}</a></p>${other ? "\n" + OTHER[lang](sc) : ""}
 
 <h2>${t.ticket}</h2>
 <figure class="tk-ticket">
@@ -641,8 +644,13 @@ export function build() {
   for (const f of FAMILIES) out[`tickets/${f.slug}.html`] = shell(famMeta(f), familyArticle(f, "es") + "\n\n" + familyArticle(f, "en"), "tickets", [jsonld(familyLd(f))]);
   for (const sc of SCENARIOS) {
     const alt = hasEn(sc.id) ? hreflang(sc) : [];
-    out[`tickets/${sc.id}.html`] = shell(ticketMeta(sc), ticketArticle(sc, "es") + "\n\n" + ticketArticle(sc, "en"), undefined, alt.concat([jsonld(breadcrumbs(sc))]));
-    if (hasEn(sc.id)) out[`en/tickets/${sc.id}.html`] = shell(ticketMetaEn(sc), ticketArticle(sc, "en") + "\n\n" + ticketArticle(sc, "es"), undefined, alt.concat([jsonld(breadcrumbs(sc, "en"))]));
+    if (hasEn(sc.id)) {
+      // one language per URL, so the two pages are not the same content twice
+      out[`tickets/${sc.id}.html`] = shell({ ...ticketMeta(sc), alt: enTicketPath(sc) }, ticketArticle(sc, "es", true), undefined, alt.concat([jsonld(breadcrumbs(sc))]));
+      out[`en/tickets/${sc.id}.html`] = shell({ ...ticketMetaEn(sc), alt: ticketPath(sc) }, ticketArticle(sc, "en", true), undefined, alt.concat([jsonld(breadcrumbs(sc, "en"))]));
+    } else {
+      out[`tickets/${sc.id}.html`] = shell(ticketMeta(sc), ticketArticle(sc, "es") + "\n\n" + ticketArticle(sc, "en"), undefined, alt.concat([jsonld(breadcrumbs(sc))]));
+    }
   }
   return out;
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-title-en="AD account locks every morning (event 4740) · IT practice">
+<html lang="es" data-title-en="AD account locks every morning (event 4740) · IT practice" data-only="es" data-alt="/en/tickets/ad-lockout">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -99,6 +99,7 @@
   <li>Unos 15 minutos</li>
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=es#/desk/ad-lockout">Practícalo gratis</a></p>
+<p class="fine"><a href="/en/tickets/ad-lockout" hreflang="en" lang="en">Read this ticket in English</a></p>
 
 <h2>El ticket</h2>
 <figure class="tk-ticket">
@@ -127,47 +128,6 @@
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=es#/desk/ad-lockout">Practícalo gratis</a> <a href="/tickets/">Ver todos los tickets</a></p>
 <p class="fine">Empresa (Contoso), personas y datos ficticios. Es práctica, no un sistema real.</p>
-</article>
-
-<article class="en" lang="en" id="en">
-<p class="tk-crumbs"><a href="/tickets/">Tickets to practise</a> › <a href="/tickets/active-directory">Active Directory</a> › Active Directory</p>
-<h1>The account that locks every morning</h1>
-<p class="lead-p">Practise how to investigate an AD account that locks every morning, read event ID 4740 with Get-WinEvent to find the source and document it in the ticket.</p>
-<ul class="tk-meta">
-  <li>Level 0 · Intern</li>
-  <li>Active Directory</li>
-  <li>Priority P2 · SLA 30 min</li>
-  <li>About 15 minutes</li>
-</ul>
-<p class="tk-cta"><a class="btn tk-btn" href="/?lang=en#/desk/ad-lockout">Practise it free</a></p>
-
-<h2>The ticket</h2>
-<figure class="tk-ticket">
-  <p class="tk-subject"><span class="tk-id">INC-20418</span> My account locks several times a day</p>
-  <blockquote><p>Since I changed my password on Monday my account gets locked two or three times a day. The service desk has unlocked it twice, but it happens again. I type the password correctly. User: mgarcia.</p></blockquote>
-  <figcaption>Opened by: Marta García (Finance)</figcaption>
-</figure>
-
-<h2>What you practise</h2>
-<ul>
-  <li>Check the state of an Active Directory account (LockedOut, bad password count) with Get-ADUser and PowerShell (RSAT).</li>
-  <li>Read the lockout events (ID 4740) on the domain controllers with Get-WinEvent to find the source computer.</li>
-  <li>Tell unlocking the account apart from removing what locks it.</li>
-  <li>Check that the account stays unlocked before closing.</li>
-</ul>
-<p>You solve it in a simulated console (PowerShell, cmd or bash) with the directory, the inventory and the ticket page. It is checked against the state of the system, not a template: hiding the symptom is not enough. When you close it you write the work note (cause, change, check and follow-up) and get your score.</p>
-
-<h2>Related guide</h2>
-<p>Want to brush up first? Read the <a href="https://inigogonzalezgarcia.github.io/guias/active-directory-directiva-de-contrasenas-pso-bloqueos-y-la-cuenta-que-se-bloquea-cada-manana.html" target="_blank" rel="noopener noreferrer">step-by-step guide</a> on inigogonzalezgarcia.github.io, which explains what you practise on this ticket.</p>
-
-<h2>Related tickets</h2>
-<ul class="tk-list tk-related">
-  <li><a href="/tickets/audit-4740-missing">There are no lockout events on the DC</a></li>
-  <li><a href="/tickets/aadc-sync">Created in AD this morning, missing in Microsoft 365</a></li>
-  <li><a href="/tickets/ca-blocked">Abroad and locked out of Microsoft 365</a></li>
-</ul>
-<p class="tk-cta"><a class="btn tk-btn" href="/?lang=en#/desk/ad-lockout">Practise it free</a> <a href="/tickets/">See all the tickets</a></p>
-<p class="fine">Fictional company (Contoso), people and data. It is practice, not a real system.</p>
 </article>
 </main>
 <footer class="foot">

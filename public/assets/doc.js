@@ -11,6 +11,9 @@
   var lang = asked === "es" || asked === "en" ? asked : page === "en" || location.hash === "#en" ? "en" : load();
   if (lang !== "es" && lang !== "en") lang = (navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en";
   var btn = document.getElementById("doc-lang");
+  // a page with one language (a ticket with its own English URL) shows that language; the switch goes to the other URL
+  var only = document.documentElement.getAttribute("data-only"), alt = document.documentElement.getAttribute("data-alt");
+  if (only === "es" || only === "en") lang = only;
   // the <title> in the HTML is the Spanish one (the default visible language); English uses data-title-en, or the H1
   var titleEs = document.documentElement.getAttribute("data-title-es") || document.title, titleEn = document.documentElement.getAttribute("data-title-en");
   function apply() {
@@ -45,6 +48,10 @@
   // the roles on /tickets/: #carrera-N in Spanish is #career-N in English
   window.addEventListener("hashchange", function () { apply(); });
   btn.hidden = false;
-  btn.addEventListener("click", function () { lang = lang === "es" ? "en" : "es"; save(lang); apply(); });
+  btn.addEventListener("click", function () {
+    lang = lang === "es" ? "en" : "es"; save(lang);
+    if (only && alt) { location.href = alt; return; }
+    apply();
+  });
   apply();
 })();
