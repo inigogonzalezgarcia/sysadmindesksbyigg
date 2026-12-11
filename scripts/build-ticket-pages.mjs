@@ -127,12 +127,16 @@ export function faqItems(html) {
 }
 
 function webApp() {
-  return { "@context": "https://schema.org", "@type": "WebApplication", name: "SysAdmin Desks by IGG", url: SITE + "/",
+  return { "@context": "https://schema.org", "@type": "WebApplication", name: "SysAdmin Desks by IGG", alternateName: ["SysDesks", "SysDesks IT simulator"], url: SITE + "/",
     applicationCategory: "EducationalApplication", operatingSystem: "Web browser", inLanguage: ["es", "en"], isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     author: { "@type": "Person", name: "Iñigo González García", url: "https://inigogonzalezgarcia.github.io/" },
     image: SITE + "/assets/og.png",
     description: STATIC["index.html"].desc };
+}
+// the site's name for Google (site names and the short brand people search, «SysDesks»)
+function webSite() {
+  return { "@context": "https://schema.org", "@type": "WebSite", name: "SysAdmin Desks", alternateName: ["SysDesks", "SysAdmin Desks by IGG"], url: SITE + "/" };
 }
 // home → page trail for the static pages and the ticket index
 function crumbs2(name, path) {
@@ -197,7 +201,7 @@ function staticPage(file, html) {
     .replace(/\d+ tickets, de becario\/a a CIO/g, `${N()} tickets, de becario/a a CIO`)
     .replace(/\d+ tickets, from intern to CIO/g, `${N()} tickets, from intern to CIO`);
   // the JSON-LD after the counts above, so the FAQPage carries the same numbers as the visible FAQ on the first run
-  const extra = file === "index.html" ? [jsonld(webApp())] : file === "faq.html" ? [jsonld(faqPage(html)), jsonld({ "@context": "https://schema.org", ...crumbs2("Preguntas frecuentes", "/faq") })]
+  const extra = file === "index.html" ? [jsonld(webSite()), jsonld(webApp())] : file === "faq.html" ? [jsonld(faqPage(html)), jsonld({ "@context": "https://schema.org", ...crumbs2("Preguntas frecuentes", "/faq") })]
     : file === "about.html" ? [jsonld(aboutPage())] : file === "help.html" ? [jsonld(helpCrumbs())] : [];
   let out = html.replace(/<html lang="[a-z]+"[^>]*>/, `<html lang="es" data-title-en="${esc(m.titleEn)}">`);
   out = replaceBlock(out, "<!-- seo -->", "<!-- /seo -->", seoHead(m, extra).replace(/\n<!-- \/seo -->$/, ""), file);
@@ -561,6 +565,11 @@ ${relatedList(sc, lang)}
 </article>`;
 }
 
+// the tickets that have an English page, linked from the Spanish list so search engines find them
+function enLinks() {
+  const items = EN_TICKETS.map((id) => BY_ID[id]).filter(Boolean).map((sc) => `<a href="${enTicketPath(sc)}">${esc(TICKET_SEO[sc.id].en.h1 || tx(sc.title, "en"))}</a>`);
+  return `<p class="fine" lang="en">In English: ${items.join(" · ")}</p>`;
+}
 function indexArticle(lang) {
   const t = T[lang];
   const art = lang === "es" ? '<article class="es" lang="es">' : '<article class="en" lang="en" id="en">';
@@ -568,7 +577,7 @@ function indexArticle(lang) {
     `  <li><a href="${ticketPath(sc)}">${esc(tx(sc.title, lang))}</a> <span class="tk-tag">${esc(tx(sc.topic, lang))} · ${esc(sc.ticket.priority)}</span></li>`).join("\n") + "\n</ul>";
   return `${art}
 <h1>${t.idxH1}</h1>
-<p class="lead-p">${esc(t.idxLead())}</p>
+<p class="lead-p">${esc(t.idxLead())}</p>${lang === "es" ? "\n" + enLinks() : ""}
 <h2 id="${lang === "es" ? "puestos" : "roles"}">${t.roleH}</h2>
 ${roleNav(lang)}
 <h2 id="${lang === "es" ? "familias" : "families"}">${t.famH}</h2>

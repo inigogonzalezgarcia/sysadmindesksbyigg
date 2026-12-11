@@ -46,8 +46,11 @@ test("every public page: Spanish title and description, canonical, Open Graph an
 });
 
 test("JSON-LD: WebApplication on the home page, FAQPage with exactly the visible Spanish FAQ", () => {
-  const [app] = jsonLd(read("index.html"));
+  const [site, app] = jsonLd(read("index.html"));
+  assert.equal(site["@type"], "WebSite");
+  assert.deepEqual(site.alternateName, ["SysDesks", "SysAdmin Desks by IGG"], "the short brand people search");
   assert.equal(app["@type"], "WebApplication");
+  assert.ok(app.alternateName.includes("SysDesks"));
   assert.equal(app.applicationCategory, "EducationalApplication");
   assert.deepEqual(app.inLanguage, ["es", "en"]);
   assert.equal(app.offers.price, "0");
@@ -170,6 +173,8 @@ test("sitemap: clean URLs, a valid lastmod per URL and every ticket page", () =>
   const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const [, p] of PAGES) assert.ok(locs.includes(SITE + p), "sitemap has " + p);
   for (const id of EN_TICKETS) assert.ok(locs.includes(`${SITE}/en/tickets/${id}`), "sitemap has /en/tickets/" + id);
+  const idx = read("tickets/index.html");
+  for (const id of EN_TICKETS) assert.ok(idx.includes(`<a href="/en/tickets/${id}">`), "/tickets/ links /en/tickets/" + id);
   assert.equal(locs.length, PAGES.length + EN_TICKETS.length);
   assert.ok(!x.includes(".html"), "no .html in the sitemap");
   const mods = [...x.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
