@@ -60,7 +60,7 @@ export const STATIC = {
   "about.html": { path: "/about", title: "Qué es SysAdmin Desks · simulador de soporte IT gratis", titleEn: "What SysAdmin Desks is · free IT support simulator",
     desc: "SysAdmin Desks (SysDesks), simulador gratuito de soporte IT en el navegador: qué es, para quién, cómo se corrige cada ticket. Sin instalar nada." },
   "faq.html": { path: "/faq", title: "Preguntas frecuentes · SysAdmin Desks, simulador soporte IT", titleEn: "FAQ · SysAdmin Desks, the IT support simulator",
-    desc: "¿Es gratis? ¿Qué tickets hay? ¿Se guarda el progreso? Respuestas sobre SysAdmin Desks, el simulador de soporte IT para practicar help desk." },
+    desc: "¿Es gratis? ¿Qué tickets hay? ¿Se guarda el progreso? Respuestas sobre SysAdmin Desks (SysDesks), el simulador de soporte IT para practicar help desk." },
 };
 const TICKETS_INDEX = { path: "/tickets/", title: "Tickets para practicar soporte IT · SysAdmin Desks", titleEn: "Tickets to practise IT support · SysAdmin Desks",
   desc: `Los ${N()} tickets de SysAdmin Desks para practicar soporte IT gratis: Active Directory, Microsoft 365, Exchange, Intune, Linux, SQL Server, redes y RMA.` };
@@ -315,13 +315,13 @@ const T = {
 
 // three tickets to practise next on each ticket page (same technology or the same kind of problem)
 export const RELATED = {
-  "ad-lockout": ["audit-4740-missing", "aadc-sync", "ca-blocked"],
+  "ad-lockout": ["audit-4740-missing", "ad-time-skew", "aadc-sync"],
   "dns-intranet": ["net-err-disabled", "net-wrong-vlan", "vpn-anyconnect"],
   "disk-full": ["print-queue", "laptop-rma", "rhel-var-full"],
   "print-queue": ["net-wrong-vlan", "disk-full", "ad-lockout"],
   "mailbox-full": ["shared-mailbox", "m365-licence", "intune-bitlocker"],
   "intune-bitlocker": ["ca-blocked", "m365-licence", "laptop-rma"],
-  "vpn-anyconnect": ["dns-intranet", "net-fortigate-branch", "ca-blocked"],
+  "vpn-anyconnect": ["radius-peap-fail", "dns-intranet", "net-fortigate-branch"],
   "m365-licence": ["aadc-sync", "shared-mailbox", "mailbox-full"],
   "shared-mailbox": ["mailbox-full", "m365-licence", "aadc-sync"],
   "aadc-sync": ["ad-lockout", "m365-licence", "sso-saml"],
@@ -531,7 +531,7 @@ function ticketArticle(sc, lang, other = false) {
   const cta = `/?lang=${lang}#/desk/${sc.id}`;
   const art = lang === "es" ? '<article class="es" lang="es">' : '<article class="en" lang="en" id="en">';
   return `${art}
-<p class="tk-crumbs"><a href="/tickets/">${t.crumbs}</a> › <a href="${familyPath(familyOf(sc.id))}">${esc(familyOf(sc.id)[lang].name)}</a> › ${esc(tx(sc.topic, lang))}</p>
+<p class="tk-crumbs"><a href="/tickets/">${t.crumbs}</a> › <a href="${familyPath(familyOf(sc.id))}">${esc(familyOf(sc.id)[lang].name)}</a> › ${esc(lang === "en" ? tx(sc.title, lang) : tx(sc.topic, lang))}</p>
 <h1>${esc(seo.h1 || tx(sc.title, lang))}</h1>
 <p class="lead-p">${esc(seo.desc)}</p>
 <ul class="tk-meta">
