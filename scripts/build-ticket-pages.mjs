@@ -73,12 +73,12 @@ export const EN_TICKETS = ["vpn-anyconnect", "android-work-profile", "print-queu
 export const enTicketPath = (sc) => "/en/tickets/" + sc.id;
 const hasEn = (id) => EN_TICKETS.includes(id);
 // <title> of a ticket page: the SEO title of the desk if it has one (the words people search), else the ticket title;
-// the long suffix while the whole title fits in TITLE_MAX characters (what Google shows), the short one beyond.
+// the longest suffix with which the whole title fits in TITLE_MAX characters (what Google shows), the shortest beyond.
 export const TITLE_MAX = 60;
-const SUFFIX = { es: [" · práctica de soporte IT", " · práctica IT"], en: [" · IT support practice", " · IT practice"] };
+const SUFFIX = { es: [" · práctica de soporte IT", " · práctica IT", " · práctica"], en: [" · IT support practice", " · IT practice", " · practice"] };
 export function seoTitle(sc, seo, lang) {
   const base = seo[lang].title || tx(sc.title, lang);
-  return base + (base.length + SUFFIX[lang][0].length <= TITLE_MAX ? SUFFIX[lang][0] : SUFFIX[lang][1]);
+  return base + (SUFFIX[lang].find((x) => base.length + x.length <= TITLE_MAX) || SUFFIX[lang].at(-1));
 }
 export function ticketMeta(sc) {
   const seo = TICKET_SEO[sc.id];
@@ -447,7 +447,7 @@ export const RELATED = {
   "ad-time-skew": ["dc-no-replication", "hyperv-checkpoint-disk", "ad-lockout"],
   "ps-unsigned-script": ["git-script-overwritten", "gmsa-service-fails", "ps-ad-weekly-report"],
   "powercli-report": ["ps-inventory-csv", "vcenter-snapshot-aged", "graph-report-mfa"],
-  "esxi-not-responding": ["vmware-host-maint", "vcenter-snapshot-aged", "veeam-job"],
+  "esxi-not-responding": ["vmware-host-maint", "vcenter-snapshot-aged", "nginx-502"],
   "dc-no-replication": ["ad-time-skew", "dns-intranet", "ad-deleted-user"],
   "zabbix-alert-storm": ["zabbix-service-down", "solarwinds-alert-storm", "nagios-flapping"],
   "sentinel-impossible-travel": ["ca-blocked", "ca-trading-block", "graph-report-mfa"],
@@ -524,6 +524,10 @@ const guideFor = (url, lang) => lang === "es" ? url.replace("github.io/guias/", 
 // the tickets with an English page have one language per URL: a link under the first button goes to the other one
 const OTHER = { es: (sc) => `<p class="fine"><a href="${enTicketPath(sc)}" hreflang="en" lang="en">Read this ticket in English</a></p>`,
   en: (sc) => `<p class="fine"><a href="${ticketPath(sc)}" hreflang="es" lang="es">Leer este ticket en español</a></p>` };
+// the last step of a ticket's breadcrumb, the same in the visible crumbs and in the BreadcrumbList
+function crumbName(sc, lang) {
+  return TICKET_SEO[sc.id]?.[lang].crumb || TICKET_SEO[sc.id]?.[lang].h1 || tx(sc.title, lang);
+}
 function ticketArticle(sc, lang, other = false) {
   const t = T[lang], seo = TICKET_SEO[sc.id][lang];
   const r = sc.requester || {};
@@ -531,7 +535,7 @@ function ticketArticle(sc, lang, other = false) {
   const cta = `/?lang=${lang}#/desk/${sc.id}`;
   const art = lang === "es" ? '<article class="es" lang="es">' : '<article class="en" lang="en" id="en">';
   return `${art}
-<p class="tk-crumbs"><a href="/tickets/">${t.crumbs}</a> › <a href="${familyPath(familyOf(sc.id))}">${esc(familyOf(sc.id)[lang].name)}</a> › ${esc(lang === "en" ? tx(sc.title, lang) : tx(sc.topic, lang))}</p>
+<p class="tk-crumbs"><a href="/tickets/">${t.crumbs}</a> › <a href="${familyPath(familyOf(sc.id))}">${esc(familyOf(sc.id)[lang].name)}</a> › ${esc(crumbName(sc, lang))}</p>
 <h1>${esc(seo.h1 || tx(sc.title, lang))}</h1>
 <p class="lead-p">${esc(seo.desc)}</p>
 <ul class="tk-meta">
@@ -633,7 +637,7 @@ function breadcrumbs(sc, lang = "es") {
     { "@type": "ListItem", position: 1, name: "SysAdmin Desks", item: SITE + "/" },
     { "@type": "ListItem", position: 2, name: T[lang].crumbs, item: SITE + "/tickets/" },
     { "@type": "ListItem", position: 3, name: familyOf(sc.id)[lang].name, item: SITE + familyPath(familyOf(sc.id)) },
-    { "@type": "ListItem", position: 4, name: TICKET_SEO[sc.id]?.[lang].crumb || TICKET_SEO[sc.id]?.[lang].h1 || tx(sc.title, lang),
+    { "@type": "ListItem", position: 4, name: crumbName(sc, lang),
       item: SITE + (lang === "en" ? enTicketPath(sc) : ticketPath(sc)) }] };
 }
 function collection() {

@@ -21,7 +21,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/print-queue</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/mailbox-full</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/intune-bitlocker</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/vpn-anyconnect</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/vpn-anyconnect</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/m365-licence</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/shared-mailbox</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/aadc-sync</loc><lastmod>2026-11-21</lastmod></url>
@@ -147,7 +147,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ad-time-skew</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ps-unsigned-script</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/powercli-report</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/esxi-not-responding</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/esxi-not-responding</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/dc-no-replication</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/zabbix-alert-storm</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sentinel-impossible-travel</loc><lastmod>2026-11-13</lastmod></url>
@@ -212,7 +212,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/divestiture-tenant-split</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/three-year-board-plan</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ransomware-board</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/vpn-anyconnect</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/vpn-anyconnect</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/android-work-profile</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/print-queue</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/citrix-session</loc><lastmod>2026-12-14</lastmod></url>
