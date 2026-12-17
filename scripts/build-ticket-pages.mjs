@@ -392,7 +392,7 @@ export const RELATED = {
   "omada-guest-wifi": ["tplink-dhcp-clash", "pms-room-charge", "iptv-no-channels"],
   "ps-ad-weekly-report": ["ps-inventory-csv", "ad-deleted-user", "graph-report-mfa"],
   "server-psu-rma": ["idrac-no-alerts", "net-psu-rma", "laptop-rma"],
-  "apache-default-page": ["ubuntu-ssh-locked", "bash-disk-check", "squid-blocked-site"],
+  "apache-default-page": ["ubuntu-ssh-locked", "bash-disk-check", "rhel-var-full"],
   "zabbix-agent-unreachable": ["zabbix-pos-down", "solarwinds-alert-storm", "nagios-flapping"],
   "hotspot-vouchers": ["omada-guest-wifi", "wap-guest-portal", "pms-room-charge"],
   "gpo-msi-not-installed": ["mecm-app", "pdq-deploy-fails", "ntfs-access-denied"],
