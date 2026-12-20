@@ -636,7 +636,7 @@ export const TICKET_SEO = {
   "aruba-voice-vlan": {
     es: { title: "HPE Aruba: teléfonos fuera de la VLAN de voz", desc: "Practica cómo averiguar por qué los teléfonos IP no cogen la VLAN de voz en un switch HPE Aruba, corregirlo y documentarlo en el ticket.",
       skills: ["Revisar una VLAN de voz y sus puertos.", "Leer LLDP y LLDP-MED en un switch Aruba.", "Corregir la configuración sin mover los PC de VLAN.", "Comprobar un teléfono y la tabla de direcciones."] },
-    en: { title: "HPE Aruba: phones outside the voice VLAN", desc: "Practise how to find out why IP phones do not get the voice VLAN on an HPE Aruba switch, fix it and document it in the ticket.",
+    en: { title: "HPE Aruba: IP phones not getting the voice VLAN", h1: "IP phones not getting the voice VLAN on HPE Aruba", desc: "Practise how to find out why IP phones on an HPE Aruba switch land in the data VLAN instead of the voice VLAN (LLDP-MED), fix it and document it.",
       skills: ["Review a voice VLAN and its ports.", "Read LLDP and LLDP-MED on an Aruba switch.", "Fix the configuration without moving the PCs' VLAN.", "Check a phone and the address table."] },
   },
   "wap-guest-portal": {
@@ -942,7 +942,7 @@ export const TICKET_SEO = {
   "esxi-not-responding": {
     es: { title: "ESXi: un host «not responding» en vCenter", desc: "Practica cómo averiguar por qué vCenter pierde un host ESXi que sigue funcionando, recuperarlo sin reiniciar y documentarlo en el ticket.",
       skills: ["Distinguir el host de la vista de vCenter.", "Revisar los agentes de gestión de ESXi.", "Leer los ramdisks con vdf.", "Comprobar la copia de seguridad después."] },
-    en: { title: "ESXi: a host 'not responding' in vCenter", desc: "Practise how to find out why vCenter loses an ESXi host that is still running, get it back without a reboot and document it in the ticket.",
+    en: { title: "ESXi host 'not responding' in vCenter", h1: "ESXi host 'not responding' in vCenter", desc: "Practise how to find out why vCenter shows an ESXi host as not responding while its VMs keep running, bring it back without a reboot and document it.",
       skills: ["Tell the host apart from vCenter's view of it.", "Review ESXi's management agents.", "Read the ramdisks with vdf.", "Check the backup afterwards."] },
   },
   "dc-no-replication": {

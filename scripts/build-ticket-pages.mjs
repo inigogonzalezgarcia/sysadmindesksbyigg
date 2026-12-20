@@ -69,7 +69,8 @@ export const ticketPath = (sc) => "/tickets/" + sc.id;
 // English ticket pages at /en/tickets/<id> (lang="en", English title, description and canonical, hreflang both ways):
 // a pilot with the tickets people search for in English most (Search Console, late Nov 2026); the rest once it works
 export const EN_TICKETS = ["vpn-anyconnect", "android-work-profile", "print-queue", "citrix-session", "ps-ad-weekly-report",
-  "ad-lockout", "sap-printer-sap", "as400-user-disabled", "zabbix-agent-unreachable", "ps-inventory-csv"];
+  "ad-lockout", "sap-printer-sap", "as400-user-disabled", "zabbix-agent-unreachable", "ps-inventory-csv",
+  "esxi-not-responding", "aruba-voice-vlan"];
 export const enTicketPath = (sc) => "/en/tickets/" + sc.id;
 const hasEn = (id) => EN_TICKETS.includes(id);
 // <title> of a ticket page: the SEO title of the desk if it has one (the words people search), else the ticket title;
@@ -528,6 +529,9 @@ const OTHER = { es: (sc) => `<p class="fine"><a href="${enTicketPath(sc)}" hrefl
 function crumbName(sc, lang) {
   return TICKET_SEO[sc.id]?.[lang].crumb || TICKET_SEO[sc.id]?.[lang].h1 || tx(sc.title, lang);
 }
+// one H1 a page: on the bilingual pages (both languages in the HTML, doc.js shows one) the English heading is an H2 that
+// looks like the H1 (class h1-en); the English-only pages at /en/tickets/ keep their H1
+const h1 = (html, second) => second ? `<h2 class="h1-en">${html}</h2>` : `<h1>${html}</h1>`;
 function ticketArticle(sc, lang, other = false) {
   const t = T[lang], seo = TICKET_SEO[sc.id][lang];
   const r = sc.requester || {};
@@ -536,7 +540,7 @@ function ticketArticle(sc, lang, other = false) {
   const art = lang === "es" ? '<article class="es" lang="es">' : '<article class="en" lang="en" id="en">';
   return `${art}
 <p class="tk-crumbs"><a href="/tickets/">${t.crumbs}</a> › <a href="${familyPath(familyOf(sc.id))}">${esc(familyOf(sc.id)[lang].name)}</a> › ${esc(crumbName(sc, lang))}</p>
-<h1>${esc(seo.h1 || tx(sc.title, lang))}</h1>
+${h1(esc(seo.h1 || tx(sc.title, lang)), lang === "en" && !other)}
 <p class="lead-p">${esc(seo.desc)}</p>
 <ul class="tk-meta">
   <li>${esc(`${lang === "es" ? "Nivel" : "Level"} ${sc.career ?? 0} · ${t.famLevel(sc.career ?? 0)}`)}</li>
@@ -571,8 +575,8 @@ ${relatedList(sc, lang)}
 
 // the tickets that have an English page, linked from the Spanish list so search engines find them
 function enLinks() {
-  const items = EN_TICKETS.map((id) => BY_ID[id]).filter(Boolean).map((sc) => `<a href="${enTicketPath(sc)}">${esc(TICKET_SEO[sc.id].en.h1 || tx(sc.title, "en"))}</a>`);
-  return `<p class="fine" lang="en">In English: ${items.join(" · ")}</p>`;
+  const items = EN_TICKETS.map((id) => BY_ID[id]).filter(Boolean).map((sc) => `    <li><a href="${enTicketPath(sc)}">${esc(TICKET_SEO[sc.id].en.h1 || tx(sc.title, "en"))}</a></li>`);
+  return `<section class="en-tickets" lang="en">\n  <h2 id="english">Practice tickets in English</h2>\n  <ul>\n${items.join("\n")}\n  </ul>\n</section>`;
 }
 function indexArticle(lang) {
   const t = T[lang];
@@ -580,7 +584,7 @@ function indexArticle(lang) {
   const group = (c) => '<ul class="tk-list">\n' + roleDesks(c).map((sc) =>
     `  <li><a href="${ticketPath(sc)}">${esc(tx(sc.title, lang))}</a> <span class="tk-tag">${esc(tx(sc.topic, lang))} · ${esc(sc.ticket.priority)}</span></li>`).join("\n") + "\n</ul>";
   return `${art}
-<h1>${t.idxH1}</h1>
+${h1(t.idxH1, lang === "en")}
 <p class="lead-p">${esc(t.idxLead())}</p>${lang === "es" ? "\n" + enLinks() : ""}
 <h2 id="${lang === "es" ? "puestos" : "roles"}">${t.roleH}</h2>
 ${roleNav(lang)}
@@ -610,7 +614,7 @@ function familyArticle(f, lang) {
   const desks = famDesks(f).slice().sort((a, b) => (a.career ?? 0) - (b.career ?? 0));
   return `${art}
 <p class="tk-crumbs"><a href="/tickets/">${t.crumbs}</a> › ${esc(f[lang].name)}</p>
-<h1>${esc(f[lang].title.replace(/ · .*$/, ""))}</h1>
+${h1(esc(f[lang].title.replace(/ · .*$/, "")), lang === "en")}
 <p class="lead-p">${esc(f[lang].intro)}</p>
 ${famNav(lang, f)}
 <ul class="tk-list">

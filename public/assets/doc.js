@@ -22,7 +22,7 @@
     document.documentElement.lang = lang;
     btn.textContent = lang === "es" ? "EN" : "ES";
     btn.setAttribute("aria-label", lang === "es" ? "English" : "Español");
-    var h1 = document.querySelector("article." + lang + " h1");
+    var h1 = document.querySelector("article." + lang + " h1, article." + lang + " .h1-en");
     if (lang === "es") document.title = titleEs;
     else document.title = titleEn || (h1 ? h1.textContent + " · SysAdmin Desks by IGG" : titleEs);
     // a link to a section (/privacy#cookies) lands on that section in the language shown

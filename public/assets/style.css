@@ -190,6 +190,7 @@ main:focus { outline: none; }
 .legal { max-width: 760px; }
 .legal article + article { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
 .legal h1 { font-size: 30px; margin: 8px 0 4px; }
+.legal h2.h1-en { font-size: 30px; margin: 8px 0 4px; }
 .legal h2 { font-size: 19px; margin: 26px 0 8px; }
 .legal li { margin: 4px 0; }
 
@@ -843,6 +844,7 @@ body.doc-es .legal article + article, body.doc-en .legal article + article { mar
 .seo-intro .land-tag { color: var(--accent); font-size: 12px; }
 .seo-intro .land-tag .dot { background: var(--accent); box-shadow: none; animation: none; }
 .seo-intro h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.12; }
+.seo-intro h2.h1-en { font-size: clamp(28px, 5vw, 40px); line-height: 1.12; }
 .seo-intro ol li { margin: 6px 0; }
 .tk-list { padding-left: 20px; }
 .tk-list li { margin: 6px 0; }

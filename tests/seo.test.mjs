@@ -315,7 +315,7 @@ test("v0.18: the families are a row of buttons on the list and on every family p
 
 test("/equipos: the service for teams, in both languages, reachable from the menus, contact only by the form or LinkedIn", () => {
   const h = read("equipos.html");
-  assert.ok(h.includes("<h1>SysAdmin Desks para equipos de IT</h1>") && h.includes("<h1>SysAdmin Desks for IT teams</h1>"));
+  assert.ok(h.includes("<h1>SysAdmin Desks para equipos de IT</h1>") && h.includes('<h2 class="h1-en">SysAdmin Desks for IT teams</h2>'));
   assert.ok(h.includes('href="https://inigogonzalezgarcia.github.io/about.html?tema=sysadmindesks-equipos#contacto"'), "the contact form, with the topic");
   assert.ok(h.includes('href="https://www.linkedin.com/in/igonzalez93"'));
   assert.ok(!/mailto:|@[a-z0-9-]+\.[a-z]/i.test(h.replace(/<script[\s\S]*?<\/script>/g, "").replace(/https?:\/\/[^"\s]+/g, "")), "no email address");
@@ -366,4 +366,14 @@ test("English ticket pages (pilot): lang en, English title and description, own 
   }
   const others = SCENARIOS.filter((s) => !EN_TICKETS.includes(s.id));
   assert.ok(others.every((s) => !read(`tickets/${s.id}.html`).includes('hreflang="en"')), "no hreflang on tickets without an English page");
+});
+
+test("one H1 on every page: the English heading of a bilingual page is an H2 styled as the H1", () => {
+  for (const [f] of PAGES) {
+    const h = read(f);
+    assert.equal((h.match(/<h1[ >]/g) || []).length, 1, f + " has one H1");
+  }
+  for (const id of EN_TICKETS) assert.equal((read(`en/tickets/${id}.html`).match(/<h1[ >]/g) || []).length, 1, id + " English page has one H1");
+  const idx = read("tickets/index.html");
+  assert.ok(idx.includes('<h2 id="english">Practice tickets in English</h2>') && !idx.includes("In English:"), "/tickets/ has the English section");
 });

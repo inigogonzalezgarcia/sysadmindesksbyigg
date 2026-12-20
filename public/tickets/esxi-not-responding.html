@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-title-en="ESXi: a host 'not responding' in vCenter · IT practice">
+<html lang="es" data-title-en="ESXi host 'not responding' in vCenter · IT support practice" data-only="es" data-alt="/en/tickets/esxi-not-responding">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,6 +21,9 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="es" href="https://sysadmindesksbyigg.pages.dev/tickets/esxi-not-responding">
+<link rel="alternate" hreflang="en" href="https://sysadmindesksbyigg.pages.dev/en/tickets/esxi-not-responding">
+<link rel="alternate" hreflang="x-default" href="https://sysadmindesksbyigg.pages.dev/tickets/esxi-not-responding">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SysAdmin Desks","item":"https://sysadmindesksbyigg.pages.dev/"},{"@type":"ListItem","position":2,"name":"Tickets para practicar","item":"https://sysadmindesksbyigg.pages.dev/tickets/"},{"@type":"ListItem","position":3,"name":"Virtualización, copias y bases de datos","item":"https://sysadmindesksbyigg.pages.dev/tickets/virtualisation-backup-databases"},{"@type":"ListItem","position":4,"name":"Host ESXi «not responding» en vCenter","item":"https://sysadmindesksbyigg.pages.dev/tickets/esxi-not-responding"}]}</script>
 <!-- /seo -->
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -96,6 +99,7 @@
   <li>Unos 15 minutos</li>
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=es#/desk/esxi-not-responding">Practícalo gratis</a></p>
+<p class="fine"><a href="/en/tickets/esxi-not-responding" hreflang="en" lang="en">Read this ticket in English</a></p>
 
 <h2>El ticket</h2>
 <figure class="tk-ticket">
@@ -124,47 +128,6 @@
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=es#/desk/esxi-not-responding">Practícalo gratis</a> <a href="/tickets/">Ver todos los tickets</a></p>
 <p class="fine">Empresa (Contoso), personas y datos ficticios. Es práctica, no un sistema real.</p>
-</article>
-
-<article class="en" lang="en" id="en">
-<p class="tk-crumbs"><a href="/tickets/">Tickets to practise</a> › <a href="/tickets/virtualisation-backup-databases">Virtualisation, backup and databases</a> › ESXi host 'not responding' in vCenter</p>
-<h1>ESXi host 'not responding' in vCenter</h1>
-<p class="lead-p">Practise how to find out why vCenter loses an ESXi host that is still running, get it back without a reboot and document it in the ticket.</p>
-<ul class="tk-meta">
-  <li>Level 4 · Sysadmin</li>
-  <li>ESXi / a host not responding in vCenter and its management agent</li>
-  <li>Priority P2 · SLA 30 min</li>
-  <li>About 15 minutes</li>
-</ul>
-<p class="tk-cta"><a class="btn tk-btn" href="/?lang=en#/desk/esxi-not-responding">Practise it free</a></p>
-
-<h2>The ticket</h2>
-<figure class="tk-ticket">
-  <p class="tk-subject"><span class="tk-id">INC-20769</span> VMH-02 is 'Not responding' and last night's backup failed</p>
-  <blockquote><p>Since 07:10 vCenter shows VMH-02 as 'Not responding'. Its nine VMs are still running and nobody has complained, but the Veeam job BK-Prod-VMH failed for all of them ('Cannot create snapshot: host not responding') and I can't vMotion anything off it. Yesterday afternoon I made a vm-support bundle on that host for the open VMware case. Please don't reboot it: the VMs are in production.</p></blockquote>
-  <figcaption>Opened by: Óscar Lafuente (IT infrastructure)</figcaption>
-</figure>
-
-<h2>What you practise</h2>
-<ul>
-  <li>Tell the host apart from vCenter's view of it.</li>
-  <li>Review ESXi's management agents.</li>
-  <li>Read the ramdisks with vdf.</li>
-  <li>Check the backup afterwards.</li>
-</ul>
-<p>You solve it in a simulated console (PowerShell, cmd or bash) with the directory, the inventory and the ticket page. It is checked against the state of the system, not a template: hiding the symptom is not enough. When you close it you write the work note (cause, change, check and follow-up) and get your score.</p>
-
-<h2>Related guide</h2>
-<p>Want to brush up first? Read the <a href="https://inigogonzalezgarcia.github.io/guias/esxi-8-instalar-un-host-red-de-gestion-ntp-alta-en-vcenter-y-un-host-not-responding.html" target="_blank" rel="noopener noreferrer">step-by-step guide</a> on inigogonzalezgarcia.github.io, which explains what you practise on this ticket.</p>
-
-<h2>Related tickets</h2>
-<ul class="tk-list tk-related">
-  <li><a href="/tickets/vmware-host-maint">The host will not enter maintenance mode</a></li>
-  <li><a href="/tickets/vcenter-snapshot-aged">The vCenter datastore at 97 %</a></li>
-  <li><a href="/tickets/nginx-502">The internal portal returns 502 Bad Gateway</a></li>
-</ul>
-<p class="tk-cta"><a class="btn tk-btn" href="/?lang=en#/desk/esxi-not-responding">Practise it free</a> <a href="/tickets/">See all the tickets</a></p>
-<p class="fine">Fictional company (Contoso), people and data. It is practice, not a real system.</p>
 </article>
 </main>
 <footer class="foot">

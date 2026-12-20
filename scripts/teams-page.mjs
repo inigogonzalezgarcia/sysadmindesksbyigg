@@ -66,7 +66,7 @@ export function teamsArticle(lang, n) {
 </article>`;
   return `<article class="en" lang="en" id="en">
 <p class="tk-crumbs"><a href="/">SysAdmin Desks</a> › For teams</p>
-<h1>SysAdmin Desks for IT teams</h1>
+<h2 class="h1-en">SysAdmin Desks for IT teams</h2>
 <p class="lead-p">Let your team practise on tickets that look like yours before the real ones arrive: with an SLA, a console that answers like a real machine and a work note that gets scored.</p>
 <p class="tk-cta"><a class="btn tk-btn" href="${CONTACT_TEAMS}" target="_blank" rel="noopener noreferrer">Tell me about your team</a></p>
 
