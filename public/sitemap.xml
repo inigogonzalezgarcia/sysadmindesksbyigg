@@ -5,7 +5,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/help</loc><lastmod>2026-11-15</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/equipos</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/faq</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/active-directory</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/windows-server</loc><lastmod>2026-11-15</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/microsoft-365</loc><lastmod>2026-11-13</lastmod></url>
@@ -119,7 +119,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/winserver-patch-cluster</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/wan-site-slow</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sql-restore-pit</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/vmware-host-maint</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/vmware-host-maint</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/trading-switch-loop</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/tanium-stale-endpoint</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/python-report-fails</loc><lastmod>2026-11-13</lastmod></url>
@@ -224,4 +224,5 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/ps-inventory-csv</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/esxi-not-responding</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/aruba-voice-vlan</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/vmware-host-maint</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>

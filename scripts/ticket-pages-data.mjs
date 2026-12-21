@@ -772,9 +772,9 @@ export const TICKET_SEO = {
       skills: ["Find out what deleted the rows and when.", "Review the chain of full and log backups.", "Restore a point-in-time copy with dbatools.", "Check the data with the user."] },
   },
   "vmware-host-maint": {
-    es: { title: "vSphere: un host que no entra en modo mantenimiento", desc: "Practica cómo averiguar por qué un host de vSphere no entra en modo mantenimiento, resolverlo sin parar producción y documentarlo en el ticket.",
+    es: { title: "vSphere: un host que no entra en modo mantenimiento", h1: "vSphere: el host no entra en modo mantenimiento", desc: "Practica cómo averiguar por qué un host de vSphere no entra en modo mantenimiento, resolverlo sin parar producción y documentarlo en el ticket.",
       skills: ["Leer los eventos de DRS de un host con PowerCLI.", "Revisar los dispositivos y las reglas de una VM.", "Quitar lo que impide vMotion.", "Comprobar el host y dónde quedan las VM."] },
-    en: { title: "vSphere: a host that will not enter maintenance mode", desc: "Practise how to find out why a vSphere host will not enter maintenance mode, solve it without stopping production and document it in the ticket.",
+    en: { title: "vSphere host stuck entering maintenance mode", h1: "vSphere host stuck entering maintenance mode", desc: "Practise how to find out why a vSphere host will not enter maintenance mode, solve it without stopping production and document it in the ticket.",
       skills: ["Read a host's DRS events with PowerCLI.", "Review a VM's devices and rules.", "Remove what prevents vMotion.", "Check the host and where the VMs end up."] },
   },
   "trading-switch-loop": {

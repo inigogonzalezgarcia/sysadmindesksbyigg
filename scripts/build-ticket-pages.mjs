@@ -70,7 +70,7 @@ export const ticketPath = (sc) => "/tickets/" + sc.id;
 // a pilot with the tickets people search for in English most (Search Console, late Nov 2026); the rest once it works
 export const EN_TICKETS = ["vpn-anyconnect", "android-work-profile", "print-queue", "citrix-session", "ps-ad-weekly-report",
   "ad-lockout", "sap-printer-sap", "as400-user-disabled", "zabbix-agent-unreachable", "ps-inventory-csv",
-  "esxi-not-responding", "aruba-voice-vlan"];
+  "esxi-not-responding", "aruba-voice-vlan", "vmware-host-maint"];
 export const enTicketPath = (sc) => "/en/tickets/" + sc.id;
 const hasEn = (id) => EN_TICKETS.includes(id);
 // <title> of a ticket page: the SEO title of the desk if it has one (the words people search), else the ticket title;

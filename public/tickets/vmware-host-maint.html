@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-title-en="vSphere: a host that will not enter maintenance mode · practice">
+<html lang="es" data-title-en="vSphere host stuck entering maintenance mode · IT practice" data-only="es" data-alt="/en/tickets/vmware-host-maint">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +21,10 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SysAdmin Desks","item":"https://sysadmindesksbyigg.pages.dev/"},{"@type":"ListItem","position":2,"name":"Tickets para practicar","item":"https://sysadmindesksbyigg.pages.dev/tickets/"},{"@type":"ListItem","position":3,"name":"Virtualización, copias y bases de datos","item":"https://sysadmindesksbyigg.pages.dev/tickets/virtualisation-backup-databases"},{"@type":"ListItem","position":4,"name":"El host no entra en modo mantenimiento","item":"https://sysadmindesksbyigg.pages.dev/tickets/vmware-host-maint"}]}</script>
+<link rel="alternate" hreflang="es" href="https://sysadmindesksbyigg.pages.dev/tickets/vmware-host-maint">
+<link rel="alternate" hreflang="en" href="https://sysadmindesksbyigg.pages.dev/en/tickets/vmware-host-maint">
+<link rel="alternate" hreflang="x-default" href="https://sysadmindesksbyigg.pages.dev/tickets/vmware-host-maint">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SysAdmin Desks","item":"https://sysadmindesksbyigg.pages.dev/"},{"@type":"ListItem","position":2,"name":"Tickets para practicar","item":"https://sysadmindesksbyigg.pages.dev/tickets/"},{"@type":"ListItem","position":3,"name":"Virtualización, copias y bases de datos","item":"https://sysadmindesksbyigg.pages.dev/tickets/virtualisation-backup-databases"},{"@type":"ListItem","position":4,"name":"vSphere: el host no entra en modo mantenimiento","item":"https://sysadmindesksbyigg.pages.dev/tickets/vmware-host-maint"}]}</script>
 <!-- /seo -->
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
@@ -86,8 +89,8 @@
 </header>
 <main class="legal">
 <article class="es" lang="es">
-<p class="tk-crumbs"><a href="/tickets/">Tickets para practicar</a> › <a href="/tickets/virtualisation-backup-databases">Virtualización, copias y bases de datos</a> › El host no entra en modo mantenimiento</p>
-<h1>El host no entra en modo mantenimiento</h1>
+<p class="tk-crumbs"><a href="/tickets/">Tickets para practicar</a> › <a href="/tickets/virtualisation-backup-databases">Virtualización, copias y bases de datos</a> › vSphere: el host no entra en modo mantenimiento</p>
+<h1>vSphere: el host no entra en modo mantenimiento</h1>
 <p class="lead-p">Practica cómo averiguar por qué un host de vSphere no entra en modo mantenimiento, resolverlo sin parar producción y documentarlo en el ticket.</p>
 <ul class="tk-meta">
   <li>Nivel 4 · Sysadmin</li>
@@ -96,6 +99,7 @@
   <li>Unos 15 minutos</li>
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=es#/desk/vmware-host-maint">Practícalo gratis</a></p>
+<p class="fine"><a href="/en/tickets/vmware-host-maint" hreflang="en" lang="en">Read this ticket in English</a></p>
 
 <h2>El ticket</h2>
 <figure class="tk-ticket">
@@ -124,47 +128,6 @@
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=es#/desk/vmware-host-maint">Practícalo gratis</a> <a href="/tickets/">Ver todos los tickets</a></p>
 <p class="fine">Empresa (Contoso), personas y datos ficticios. Es práctica, no un sistema real.</p>
-</article>
-
-<article class="en" lang="en" id="en">
-<p class="tk-crumbs"><a href="/tickets/">Tickets to practise</a> › <a href="/tickets/virtualisation-backup-databases">Virtualisation, backup and databases</a> › The host will not enter maintenance mode</p>
-<h2 class="h1-en">The host will not enter maintenance mode</h2>
-<p class="lead-p">Practise how to find out why a vSphere host will not enter maintenance mode, solve it without stopping production and document it in the ticket.</p>
-<ul class="tk-meta">
-  <li>Level 4 · Sysadmin</li>
-  <li>vSphere / maintenance mode and DRS</li>
-  <li>Priority P2 · SLA 30 min</li>
-  <li>About 15 minutes</li>
-</ul>
-<p class="tk-cta"><a class="btn tk-btn" href="/?lang=en#/desk/vmware-host-maint">Practise it free</a></p>
-
-<h2>The ticket</h2>
-<figure class="tk-ticket">
-  <p class="tk-subject"><span class="tk-id">INC-20741</span> VMH-02 stuck at 2 % going into maintenance</p>
-  <blockquote><p>Dell's engineer is here at 12:00 to update VMH-02's BIOS and iDRAC (CHG-4421). I tried to put it in maintenance mode: it sits at 2 % for ages and then times out, with two VMs still on it. Can you get it into maintenance without stopping production? The plant's SCADA gateway is on that host.</p></blockquote>
-  <figcaption>Opened by: Óscar Lafuente (IT infrastructure)</figcaption>
-</figure>
-
-<h2>What you practise</h2>
-<ul>
-  <li>Read a host's DRS events with PowerCLI.</li>
-  <li>Review a VM's devices and rules.</li>
-  <li>Remove what prevents vMotion.</li>
-  <li>Check the host and where the VMs end up.</li>
-</ul>
-<p>You solve it in a simulated console (PowerShell, cmd or bash) with the directory, the inventory and the ticket page. It is checked against the state of the system, not a template: hiding the symptom is not enough. When you close it you write the work note (cause, change, check and follow-up) and get your score.</p>
-
-<h2>Related guide</h2>
-<p>Want to brush up first? Read the <a href="https://inigogonzalezgarcia.github.io/guias/vmware-mantenimiento-de-hosts-y-maquinas-virtuales-en-varias-plantas.html" target="_blank" rel="noopener noreferrer">step-by-step guide</a> on inigogonzalezgarcia.github.io, which explains what you practise on this ticket.</p>
-
-<h2>Related tickets</h2>
-<ul class="tk-list tk-related">
-  <li><a href="/tickets/vcenter-snapshot-aged">The vCenter datastore at 97 %</a></li>
-  <li><a href="/tickets/nutanix-disk-failed">Prism reports a failed disk on node 2</a></li>
-  <li><a href="/tickets/hyperv-checkpoint-disk">The Hyper-V VM pauses by itself</a></li>
-</ul>
-<p class="tk-cta"><a class="btn tk-btn" href="/?lang=en#/desk/vmware-host-maint">Practise it free</a> <a href="/tickets/">See all the tickets</a></p>
-<p class="fine">Fictional company (Contoso), people and data. It is practice, not a real system.</p>
 </article>
 </main>
 <footer class="foot">
