@@ -15,7 +15,7 @@
       policy: "Política de privacidad y cookies",
       reject: "Rechazar", config: "Configurar", accept: "Aceptar analítica", save: "Guardar",
       necTitle: "Necesarias", necText: "La sesión iniciada (sd_session), tu idioma, tu progreso en el navegador y esta elección.",
-      anTitle: "Analítica (Google Analytics)", anText: "Visitas, páginas y tickets abiertos, país y de dónde llegas, de forma agregada. Cookies _ga y _ga_*, hasta 2 años. Nunca tu email, tus notas ni tus comandos.",
+      anTitle: "Analítica (Google Analytics)", anText: "Visitas, páginas, tickets abiertos y resueltos, laboratorios completados y cuentas creadas, país y de dónde llegas, de forma agregada. Cookies _ga y _ga_*, hasta 2 años. Nunca tu email, tus notas ni tus comandos.",
       always: "Siempre activas"
     },
     en: {
@@ -24,7 +24,7 @@
       policy: "Privacy and cookie policy",
       reject: "Reject", config: "Settings", accept: "Accept analytics", save: "Save",
       necTitle: "Necessary", necText: "Your signed-in session (sd_session), your language, your progress in the browser and this choice.",
-      anTitle: "Analytics (Google Analytics)", anText: "Visits, pages and tickets opened, country and where you came from, in aggregate. Cookies _ga and _ga_*, up to 2 years. Never your email, notes or commands.",
+      anTitle: "Analytics (Google Analytics)", anText: "Visits, pages, tickets opened and solved, labs completed and accounts created, country and where you came from, in aggregate. Cookies _ga and _ga_*, up to 2 years. Never your email, notes or commands.",
       always: "Always on"
     }
   };
@@ -64,6 +64,19 @@
     page();
     window.addEventListener("hashchange", function () { setTimeout(page, 0); });
   }
+  /* ---------- events from the app (sd:event): accounts created, tickets solved and labs completed. Dropped, not kept, when
+     analytics is not accepted. Only these names and these parameters go out. */
+  var EVENTS = { sign_up: ["method"], ticket_solved: ["ticket_id", "result", "first_time"], lab_completed: ["lab_id"] };
+  function send(d) {
+    var keys = Object.prototype.hasOwnProperty.call(EVENTS, d.name) && EVENTS[d.name];
+    if (!loaded || !keys) return;
+    var p = { page_language: lang() };
+    keys.forEach(function (k) { if (d.params && d.params[k] != null) p[k] = String(d.params[k]).slice(0, 80); });
+    gtag("event", d.name, p);
+  }
+  document.addEventListener("sd:event", function (e) { send(e.detail || {}); });
+  // what the app said before this file was ready: sent if analytics was already accepted, dropped if not
+  function early() { var q = window.sdEvents || []; window.sdEvents = null; q.forEach(send); }
   function clearGA() {
     document.cookie.split(";").forEach(function (c) {
       var n = c.split("=")[0].trim();
@@ -134,9 +147,11 @@
 
   // the "Cookie settings" links only show when there is something to choose
   if (GA_ID) root.classList.add("cc-on-site");
-  if (!GA_ID) return;
+  if (!GA_ID) { early(); return; }
   var saved = read();
   if (saved) apply(saved);
-  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { render(false); });
+  early();
+  if (saved) return;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { render(false); });
   else render(false);
 })();

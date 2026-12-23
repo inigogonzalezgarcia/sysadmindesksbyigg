@@ -28,6 +28,7 @@ export async function onRequestGet({ request, env }) {
   const email = normEmail(g.email);
   if (!g.sub || !email || g.email_verified !== true) return back(url.origin, { query: "?auth=google_error" });
   const DB = await db(env);
+  let isNew = false;
   let user = await DB.prepare("SELECT * FROM users WHERE google_sub = ?").bind(g.sub).first()
     || await DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (user && !user.google_sub) {
@@ -36,8 +37,9 @@ export async function onRequestGet({ request, env }) {
     const now = Date.now();
     const name = cleanName(g.name || email.split("@")[0]).slice(0, 40) || "Technician";
     user = { id: newId() };
+    isNew = true;
     await DB.prepare("INSERT INTO users (id, email, name, avatar, google_sub, created_at, consent_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(user.id, email, name, AVATARS[0], g.sub, now, now).run();
   }
-  return back(url.origin, { session: await createSession(DB, user.id) });
+  return back(url.origin, { query: isNew ? "?auth=new" : "", session: await createSession(DB, user.id) });  // ?auth=new: a new account, counted in the browser only with consent
 }

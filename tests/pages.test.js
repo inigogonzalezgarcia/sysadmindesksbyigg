@@ -74,6 +74,27 @@ test("the terms and the privacy policy agree on the minimum age and link to each
   assert.ok(read("terms.html").includes('href="/privacy"') && read("privacy.html").includes('href="/terms"'));
 });
 
+test("analytics events: a short list of names, sent only once analytics is accepted, with nothing personal", () => {
+  const vm = require("node:vm");
+  const src = fs.readFileSync(path.join(PUB, "assets", "consent.js"), "utf8");
+  const run = (stored) => {
+    const on = {};
+    const doc = { documentElement: { lang: "en", classList: { add() {} } }, cookie: "", title: "t", readyState: "loading", head: { appendChild() {} },
+      createElement: () => ({}), addEventListener: (n, f) => { (on[n] = on[n] || []).push(f); } };
+    const win = { addEventListener() {} };
+    vm.runInNewContext(src, { window: win, document: doc, location: { origin: "o", pathname: "/", hash: "", hostname: "h" }, Date, JSON, Object, String, encodeURIComponent, setTimeout,
+      MutationObserver: class { observe() {} }, localStorage: { getItem: () => stored, setItem() {} } });
+    [["sign_up", { method: "email", email: "a@b.c" }], ["ticket_solved", { ticket_id: "x", result: "resolved", first_time: "yes" }], ["other", {}], ["constructor", {}]]
+      .forEach(([name, params]) => on["sd:event"].forEach((f) => f({ detail: { name, params } })));
+    return JSON.parse(JSON.stringify(win.dataLayer.map((a) => Array.from(a)).filter((a) => a[0] === "event" && a[1] !== "page_view")));
+  };
+  const yes = JSON.stringify({ analytics: true, ts: Date.now() }), no = JSON.stringify({ analytics: false, ts: Date.now() });
+  assert.deepEqual(run(yes), [["event", "sign_up", { page_language: "en", method: "email" }],
+    ["event", "ticket_solved", { page_language: "en", ticket_id: "x", result: "resolved", first_time: "yes" }]]);
+  assert.deepEqual(run(no), []);
+  assert.deepEqual(run(null), []);
+});
+
 test("cookies: analytics only through consent.js, with a valid or empty ID, on every page", () => {
   const c = fs.readFileSync(path.join(PUB, "assets", "consent.js"), "utf8");
   const id = c.match(/var GA_ID = "([^"]*)";/);

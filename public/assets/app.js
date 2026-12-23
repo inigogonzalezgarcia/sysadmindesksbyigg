@@ -759,6 +759,15 @@
   function mapOf(key) { const m = load(key, {}); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
   function clearSaved() { SAVED_KEYS.forEach((k) => { try { localStorage.removeItem("sd." + k); } catch (e) { /* ignore */ } }); }
 
+  // what consent.js may count in Google Analytics, only if the visitor accepted it; never the email, the notes or the commands
+  // (consent.js loads after this file: what happens before it is ready waits in window.sdEvents, which consent.js reads once and removes)
+  window.sdEvents = [];
+  function tell(name, params) {
+    const detail = { name, params: params || {} };
+    if (window.sdEvents) window.sdEvents.push(detail);
+    else document.dispatchEvent(new CustomEvent("sd:event", { detail }));
+  }
+
   /* ---------- accounts (Pages Functions under /api; the page still works if they are not there) */
   async function api(path, method, body) {
     try {
@@ -2080,6 +2089,7 @@
           save("progress", progress);
         }
         api("/api/progress", "PUT", { results: { [sc.id]: { points: v.points, stars: v.stars } } });
+        tell("ticket_solved", { ticket_id: sc.id, result: v.level, first_time: prev ? "no" : "yes" });
         // v0.4: a complete note becomes (a new version of) the knowledge base article, and the close counts for the streak and the badges
         if (G.qualifies(v.level, note)) {
           const k = G.saveArticle(load("kb", {}), { deskId: sc.id, ticketId: sc.ticket.id, note: text, code: codeId, points: v.points, lang, day: today() });
@@ -3864,6 +3874,7 @@
         save("labs", rec.store);
         rec.fresh.forEach((tid) => print(L().labTaskDone(now.find((x) => x.id === tid).label), "ok"));
         if (rec.completedNow) print(L().labComplete, "ok");
+        if (rec.completedNow) tell("lab_completed", { lab_id: id });
         celebrate(rec.completedNow ? "complete" : "task");
         // v0.9b: each new task goes into the activity (weekly goals) and the points; a weekly goal met here is said in the console
         const day = today();
@@ -4312,6 +4323,7 @@
           busy(submit, true);
           const r = await api("/api/auth/register", "POST", { name: name.value, email: email.value, password: pw.input.value, avatar, consent: consent.checked });
           busy(submit, false);
+          if (r.ok) tell("sign_up", { method: "email" });
           await done(r);
         } },
           field(L().fName, name), el("div", { class: "field" }, el("span", { class: "field-label", text: L().fAvatar }), pics),
@@ -4515,10 +4527,11 @@
     const r = await api("/api/me");
     if (r.ok && r.data.user) {
       await adopt(r.data);
+      if (notice === "new") tell("sign_up", { method: "google" });
       let next = null;
       try { next = sessionStorage.getItem("sd.next"); sessionStorage.removeItem("sd.next"); } catch (e) { /* ignore */ }
       if (next && /^#\/desk\/[a-z0-9-]+$/.test(next) && location.hash !== next) { history.replaceState(null, "", location.pathname + next); }
     }
-    route(notice && notice !== "ok" ? notice : undefined);
+    route(notice && notice !== "ok" && notice !== "new" ? notice : undefined);
   })();
 })();
