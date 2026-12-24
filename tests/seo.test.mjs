@@ -182,6 +182,14 @@ test("sitemap: clean URLs, a valid lastmod per URL and every ticket page", () =>
   assert.ok(mods.every((d) => !Number.isNaN(Date.parse(d)) && d <= new Date().toISOString().slice(0, 10)), "lastmod is a real date, not in the future");
 });
 
+test("sitemap-en: exactly the English ticket pages, with the lastmod of the main sitemap, and robots.txt names both", () => {
+  const en = read("sitemap-en.xml"), all = read("sitemap.xml");
+  const urls = en.match(/<url>.*<\/url>/g);
+  assert.deepEqual(urls.map((u) => u.match(/<loc>[^<]*\/en\/tickets\/([^<]+)<\/loc>/)[1]).sort(), [...EN_TICKETS].sort());
+  for (const u of urls) assert.ok(all.includes(u), u);
+  for (const f of ["sitemap.xml", "sitemap-en.xml"]) assert.ok(read("robots.txt").includes(`Sitemap: ${SITE}/${f}`));
+});
+
 test("every ticket page links three related tickets that exist, in both languages", () => {
   for (const sc of SCENARIOS) {
     const html = both(sc.id);

@@ -670,6 +670,9 @@ export function build() {
       out[`tickets/${sc.id}.html`] = shell(ticketMeta(sc), ticketArticle(sc, "es") + "\n\n" + ticketArticle(sc, "en"), undefined, alt.concat([jsonld(breadcrumbs(sc))]));
     }
   }
+  // the English ticket pages in a small sitemap of their own, with the lastmod of sitemap.xml (kept by hand)
+  const enUrls = readFileSync(join(PUB, "sitemap.xml"), "utf8").match(/^ *<url><loc>[^<]*\/en\/tickets\/[^<]*<\/loc>.*<\/url>$/gm) || [];
+  out["sitemap-en.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${enUrls.join("\n")}\n</urlset>\n`;
   return out;
 }
 

@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://sysadmindesksbyigg.pages.dev/sitemap.xml
+Sitemap: https://sysadmindesksbyigg.pages.dev/sitemap-en.xml
