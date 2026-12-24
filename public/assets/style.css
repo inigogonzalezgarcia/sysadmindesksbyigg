@@ -1816,3 +1816,15 @@ body.at-desk { overflow: hidden; }
 @media (max-width:640px){.xmas-toggle{width:44px;height:44px;right:12px}}
 @media print{.xmas-snow,.xmas-toggle,.xmas-hat{display:none}}
 .xmas-none{display:none}
+
+/* the trial ticket (no account): one column, a line on top and the box that offers the account next to the score */
+.shell.guest-shell { grid-template-columns: minmax(0, 1fr); }
+.guest-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.guest-bar p { margin: 0; font-size: 14.5px; }
+.guest-save { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--accent); border-radius: 10px; }
+.guest-save h3 { margin: 0 0 4px; }
+.guest-save p { margin: 0 0 12px; }
+.start .guest + .guest { margin-top: 12px; }
+.guest-other { flex-basis: 100%; }
+.land-ctas > .btn.land-try { background: transparent; color: var(--term-ok); border: 1px solid var(--term-ok); padding: 12px 20px; font-size: 16px; font-weight: 700; }
+@media (max-width: 640px) { .guest-bar .btn, .guest-save .btn, .start .guest .btn { min-height: 44px; display: inline-flex; align-items: center; } .land-ctas > .btn { width: 100%; text-align: center; } }

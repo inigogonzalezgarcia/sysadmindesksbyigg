@@ -103,3 +103,13 @@ test("cookies: analytics only through consent.js, with a valid or empty ID, on e
   for (const f of PAGES.concat(["index.html"])) assert.ok(/src="\/?assets\/consent.js"/.test(read(f)), f + " loads consent.js");
   assert.ok(read("privacy.html").includes('id="cookies"') && read("privacy.html").includes("_ga"), "privacy explains the cookies");
 });
+
+test("the trial ticket: the same desk in the app and on its pages, and only that one says it needs no account", () => {
+  const app = read("assets/app.js");
+  const id = app.match(/const TRIAL = "([a-z0-9-]+)"/)[1];
+  assert.equal(id, "ad-lockout");
+  assert.ok(SCENARIOS.some((s) => s.id === id));
+  assert.match(read("tickets/" + id + ".html"), /Practícalo gratis, sin cuenta/);
+  assert.match(read("en/tickets/" + id + ".html"), /Practise it free, no account/);
+  assert.doesNotMatch(read("tickets/print-queue.html"), /sin cuenta/);
+});

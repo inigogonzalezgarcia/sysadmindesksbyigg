@@ -56,6 +56,10 @@
       accConfirm: "Yes, delete everything", accCancel: "Cancel", accDeleted: "Your account has been deleted.",
       footUser: "Fictional company and people. Your progress is saved in your account.", privacy: "Privacy",
       footAnon: "Fictional company and people.", backHome: "← Back to the home page",
+      gBar: "You are on a trial ticket, no account needed.", gBarX: "Your result stays in this browser until you create your free account.", gBarBtn: "Create my account",
+      gSaveH: "Keep this result", gSaveP: (n) => `Create your free account and these points go with it. You also open the other ${n} tickets, from intern to CIO.`,
+      gSaveBtn: "Create my free account", gHave: "I already have an account", gYou: "You (no account)", gBack: "← Home page", gAgain: "Work it again",
+      gTry: "Try a ticket without an account", gOther: "Want to try first? This one needs no account:",
       about: "About", help: "Help", faq: "FAQ", terms: "Terms", report: "Report a problem", cookies: "Cookie settings", navHelp: "Help", accHelp: "Something not working, or an idea for a ticket?",
       navLabel: "Help desk", deskName: "Contoso help desk", navTickets: "Tickets", navProgress: "Progress", navGuides: "Guides", navAccount: "My account", navTour: "Take the tour",
       qTitle: "Ticket queue", shift: "Morning shift · on duty", tabOpen: "Open", tabClosed: "Closed", qFamily: "Ticket family", qAllFamilies: "All families", qNoneInFamily: "No tickets of this family here.",
@@ -206,7 +210,7 @@
       gComms: "Communication", gCommsX: (u, a) => `${u} useful ${u === 1 ? "question" : "questions"} asked · user note average ${a == null ? "–" : a + "/5"}`,
       land: {
         tag: "IT support simulator · free", title: "SysAdmin Desks",
-        lead: "Practise the job of a support technician in your browser. Take a ticket from a fictional company, investigate in a console that answers like a real machine, fix the cause, prove it works and write the work note. Free, with your own account and nothing to install.",
+        lead: "Practise the job of a support technician in your browser. Take a ticket from a fictional company, investigate in a console that answers like a real machine, fix the cause, prove it works and write the work note. Free, with nothing to install: the first ticket does not even need an account.",
         cta: "Start free", how: "How it works", guides: "Guides",
         newTicket: "New ticket", heroTicket: "Internet works, the intranet does not",
         sections: [
@@ -276,6 +280,10 @@
       accConfirm: "Sí, borrar todo", accCancel: "Cancelar", accDeleted: "Tu cuenta se ha borrado.",
       footUser: "Empresa y personas ficticias. Tu progreso se guarda en tu cuenta.", privacy: "Privacidad",
       footAnon: "Empresa y personas ficticias.", backHome: "← Volver a la portada",
+      gBar: "Estás en un ticket de prueba, sin cuenta.", gBarX: "Tu resultado se queda en este navegador hasta que crees tu cuenta gratis.", gBarBtn: "Crear mi cuenta",
+      gSaveH: "Guarda este resultado", gSaveP: (n) => `Crea tu cuenta gratis y estos puntos se van contigo. Además se te abren los otros ${n} tickets, de becario/a a CIO.`,
+      gSaveBtn: "Crear mi cuenta gratis", gHave: "Ya tengo cuenta", gYou: "Tú (sin cuenta)", gBack: "← Portada", gAgain: "Repetir el ticket",
+      gTry: "Prueba un ticket sin cuenta", gOther: "¿Prefieres probar antes? Este no pide cuenta:",
       about: "Qué es", help: "Ayuda", faq: "Preguntas frecuentes", terms: "Términos", report: "Informar de un error", cookies: "Preferencias de cookies", navHelp: "Ayuda", accHelp: "¿Algo no funciona o tienes una idea para un ticket?",
       navLabel: "Mesa de soporte", deskName: "Mesa de soporte de Contoso", navTickets: "Tickets", navProgress: "Progreso", navGuides: "Guías", navAccount: "Mi cuenta", navTour: "Ver el tour",
       qTitle: "Cola de tickets", shift: "Turno de mañana · de guardia", tabOpen: "Abiertos", tabClosed: "Cerrados", qFamily: "Familia de tickets", qAllFamilies: "Todas las familias", qNoneInFamily: "No hay tickets de esta familia aquí.",
@@ -425,7 +433,7 @@
       gComms: "Comunicación", gCommsX: (u, a) => `${u} ${u === 1 ? "pregunta útil" : "preguntas útiles"} · media de la nota al usuario ${a == null ? "–" : a + "/5"}`,
       land: {
         tag: "Simulador de soporte IT · gratis", title: "SysAdmin Desks",
-        lead: "Practica el trabajo de un técnico de soporte en el navegador. Coge un ticket de una empresa ficticia, investiga en una consola que responde como un equipo de verdad, arregla la causa, demuestra que funciona y escribe la nota de trabajo. Gratis, con tu propia cuenta y sin instalar nada.",
+        lead: "Practica el trabajo de un técnico de soporte en el navegador. Coge un ticket de una empresa ficticia, investiga en una consola que responde como un equipo de verdad, arregla la causa, demuestra que funciona y escribe la nota de trabajo. Gratis y sin instalar nada: el primer ticket ni siquiera pide cuenta.",
         cta: "Empieza gratis", how: "Cómo funciona", guides: "Guías",
         newTicket: "Nuevo ticket", heroTicket: "Internet funciona, la intranet no",
         sections: [
@@ -701,6 +709,7 @@
   introLang();
   let progress = load("progress", {});
   let user = null;      // signed-in technician {name, email, avatar, google, password}
+  const TRIAL = "ad-lockout";   // the one ticket anyone can work without an account (the result goes to the account if they create one)
   let afterLogin = null;  // the page someone asked for before signing in (a desk linked from a guide)
   const AVATARS = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
   const SITE = "https://inigogonzalezgarcia.github.io/";
@@ -782,7 +791,10 @@
   }
   // the best of the browser's and the account's results; anything better in the browser is sent to the account
   async function adopt(data) {
+    // the trial ticket worked without an account, half done: it becomes this account's
+    const trial = user ? null : PS.unpack(mapOf("live")[TRIAL], { owner: "" });
     user = data.user;
+    if (trial && work()[TRIAL]) { const m = mapOf("live"); m[TRIAL] = packed(trial); save("live", m); }
     const server = data.progress || {};
     const better = {};
     Object.entries(progress).forEach(([id, p]) => { if (!server[id] || p.points > server[id].points) better[id] = { points: p.points, stars: p.stars }; });
@@ -1103,6 +1115,13 @@
     document.body.classList.remove("at-desk");   // v0.26: leaving a ticket from the desk gives the page its scroll back
     const app = document.getElementById("app");
     app.replaceChildren();
+    if (!user) {   // the trial ticket: no sidebar, a line that says where the result is kept
+      const gv = el("section", { class: "view" });
+      app.append(el("div", { class: "shell guest-shell" }, gv));
+      gv.append(el("div", { class: "guest-bar", id: "guest-bar" }, el("p", {}, el("b", { text: L().gBar }), " ", el("span", { text: L().gBarX })),
+        el("a", { class: "btn sm", href: "#/register", text: L().gBarBtn, onclick: () => { afterLogin = work()[TRIAL] ? "#/desk/" + TRIAL : null; } })));
+      return gv;
+    }
     const open = SCENARIOS.filter(isQueued).length + freeStore().list.filter(FT.isOpen).length;
     const unreadN = unread();
     // v0.9: the sidebar folds to icons only (remembered in sd.side); the labels stay for screen readers and as tooltips
@@ -1806,7 +1825,7 @@
       const st = lv.closed ? "closed" : statusOf(sc);
       const sla = slaInfo(sc, true);
       const r = rec(id);
-      const who = el("span", { class: "assignee" }, el("span", { class: "muted", text: L().assignedTo + " " }), avatarImg(user.avatar, "avatar sm"), el("span", { text: user.name }));
+      const who = el("span", { class: "assignee" }, el("span", { class: "muted", text: L().assignedTo + " " }), avatarImg(user ? user.avatar : "a1", "avatar sm"), el("span", { text: user ? user.name : L().gYou }));
       let buttons;
       if (lv.closed) buttons = [who];
       else if (r && r.status === "progress") buttons = [who,
@@ -2088,7 +2107,7 @@
           progress[sc.id] = { points: v.points, stars: v.stars, date: today(), level: v.level };
           save("progress", progress);
         }
-        api("/api/progress", "PUT", { results: { [sc.id]: { points: v.points, stars: v.stars } } });
+        if (user) api("/api/progress", "PUT", { results: { [sc.id]: { points: v.points, stars: v.stars } } });
         tell("ticket_solved", { ticket_id: sc.id, result: v.level, first_time: prev ? "no" : "yes" });
         // v0.4: a complete note becomes (a new version of) the knowledge base article, and the close counts for the streak and the badges
         if (G.qualifies(v.level, note)) {
@@ -2146,10 +2165,13 @@
         el("h3", { text: `${v.points} ${L().points}` }),
         el("p", { class: "facts" }, el("span", { text: L().timeUsed(Math.ceil(minutes), E.sla(sc)) }), el("span", { text: L().codeUsed(E.codeLabel(code, lang)) }),
           el("span", { text: L().hintsUsed(sess.hints) }), paused >= 1 / 60 ? el("span", { class: "wf-paused", text: L().pausedUsed(mmss(paused)) }) : null),
+        user ? null : el("div", { class: "guest-save", id: "guest-save" }, el("h3", { text: L().gSaveH }), el("p", { text: L().gSaveP(SCENARIOS.length - 1) }),
+          el("div", { class: "row" }, el("a", { class: "btn", href: "#/register", id: "guest-register", text: L().gSaveBtn, onclick: () => { afterLogin = null; } }),
+            el("a", { class: "btn ghost", href: "#/start", text: L().gHave, onclick: () => { afterLogin = null; } }))),
         list(L().obsT, v.reasons, "missing"),
         list(L().found, note.found, "found"),
         commsResult(lv.result, note),
-        lv.result.kb ? el("p", { class: "kb-saved" }, el("span", { class: "side-ico", "aria-hidden": "true", text: "▧" }),
+        !user ? null : lv.result.kb ? el("p", { class: "kb-saved" }, el("span", { class: "side-ico", "aria-hidden": "true", text: "▧" }),
           el("span", { text: (lv.result.kb.saved ? L().kbSaved(lv.result.kb.version) : L().kbSame) + " " }), el("a", { href: "#/kb/" + sc.id, text: L().kbOpenArticle }))
           : el("p", { class: "kb-saved muted", text: L().kbNotSaved }),
         (lv.result.fresh || []).map((b) => el("p", { class: "badge-new" }, el("span", { class: "side-ico", "aria-hidden": "true", text: "★" }), el("span", { text: L().newBadge(badgeName(b)) }))),
@@ -2160,8 +2182,8 @@
             : el("a", { href: "#/desk/" + lv.result.shift.next, id: "shift-next-link", onclick: () => freeShiftDesk(lv.result.shift.next), text: L().shGo })) : null,
         el("details", {}, el("summary", { text: L().sample }), el("blockquote", { text: t(sc.sampleNote, lang) })),
         el("details", {}, el("summary", { text: L().solution }), el("div", { class: "solution", text: sc.solution.join("\n") })),
-        el("div", { class: "row" }, nextSc ? el("a", { class: "btn", href: "#/desk/" + nextSc.id, text: L().next }) : null,
-          el("a", { class: "btn ghost", href: "#/", text: L().queueBtn }),
+        el("div", { class: "row" }, user && nextSc ? el("a", { class: "btn", href: "#/desk/" + nextSc.id, text: L().next }) : null,
+          user ? el("a", { class: "btn ghost", href: "#/", text: L().queueBtn }) : el("button", { type: "button", class: "btn ghost", id: "guest-again", text: L().gAgain, onclick: () => { dropLive(id); route(); } }),
           el("a", { class: "btn ghost", href: sc.guide, target: "_blank", rel: "noopener noreferrer", text: L().guide }))));
     }
 
@@ -2189,7 +2211,7 @@
     const c = E.cards(sess);
     const r = c.requester;
     view.append(
-      el("div", { class: "desk-bar" }, el("a", { href: "#/", text: L().back }), el("h1", { text: t(sc.title, lang) })),
+      el("div", { class: "desk-bar" }, el("a", { href: "#/", text: user ? L().back : L().gBack }), el("h1", { text: t(sc.title, lang) })),
       headBox, shiftBox,
       el("div", { class: "desk" },
         el("aside", {},
@@ -2212,7 +2234,7 @@
             el("button", { type: "button", class: "btn ghost", text: L().restart, onclick: () => { dropLive(id); desk(id); } }),
             el("a", { class: "btn ghost", href: sc.guide, target: "_blank", rel: "noopener noreferrer", text: L().guide }),
             // v0.8: the library article of the ticket's area (it teaches the area, never the ticket)
-            Lib.forDesk(sc.id).slice(0, 1).map((a) => el("a", { class: "btn ghost", href: "#/library/" + a.id, id: "desk-library", text: L().libOneArticle })))),
+            (user ? Lib.forDesk(sc.id) : []).slice(0, 1).map((a) => el("a", { class: "btn ghost", href: "#/library/" + a.id, id: "desk-library", text: L().libOneArticle })))),
         el("div", {}, pendBox, chatBox, tabsBox, termBox, el("p", { class: "term-help", text: L().termHelp }), resolveBox, resultBox)));
 
     if (!lv.log.length) {
@@ -4163,7 +4185,8 @@
           el("p", { class: "land-tag" }, el("span", { class: "dot", "aria-hidden": "true" }), T.tag),
           el("h1", { class: "land-title", text: T.title }),
           el("p", { class: "land-lead", text: T.lead }),
-          el("div", { class: "land-ctas" }, el("a", { class: "btn land-cta", href: "#/register", text: T.cta }), howBtn,
+          el("div", { class: "land-ctas" }, el("a", { class: "btn land-cta", href: "#/register", text: T.cta }),
+            el("a", { class: "btn land-try", id: "land-try", href: "#/desk/" + TRIAL, text: L().gTry }), howBtn,
             ext(site("guias.html"), T.guides))),
         heroArt),
       sections,
@@ -4348,6 +4371,7 @@
         el("h1", { text: L().startTitle }),
         el("p", { class: "start-text", text: L().startText }),
         el("ul", { class: "start-points" }, L().startPoints.map((x) => el("li", { text: x }))),
+        el("p", { class: "guest" }, el("span", { class: "guest-other", text: L().gOther }), el("a", { href: "#/desk/" + TRIAL, class: "btn ghost", id: "start-try", text: t(SCENARIOS.find((x) => x.id === TRIAL).title, lang) })),
         el("p", { class: "guest" }, el("a", { href: "#/", class: "btn ghost", text: L().backHome }))),
       el("div", { class: "signin" },
         el("div", { class: "signin-bar" }, el("span", { text: "🖥 " + L().deskHost }), el("span", { text: L().deskDomain })),
@@ -4479,9 +4503,10 @@
     freeUi.pendOpen = false;
     if (rm && rm[1]) { resetToken = rm[1]; history.replaceState(null, "", location.pathname + location.search + "#/reset"); }
     document.body.classList.toggle("landing-on", !user && (h === "" || h === "#/"));
-    document.body.classList.toggle("shell-on", Boolean(user) && !rm);
+    const trial = Boolean(m && !user && m[1] === TRIAL);
+    document.body.classList.toggle("shell-on", (Boolean(user) || trial) && !rm);
     if (rm) start("reset");
-    else if (m && user) desk(m[1]);
+    else if (m && (user || trial)) desk(m[1]);
     else if (m) { afterLogin = h; start("login", notice || "need_login"); }
     else if (h === "#/start") start("login", notice);
     else if (h === "#/register") start("register", notice);
@@ -4500,7 +4525,7 @@
     else if (fm && user) { if (fm[1] === "new") freeNew(); else freePage(fm[1]); }
     else if (user) queue();
     else landing();
-    if (user) ticker = setInterval(tick, 1000);
+    if (user || trial) ticker = setInterval(tick, 1000);
     window.scrollTo(0, 0);
     tourResume();
   }

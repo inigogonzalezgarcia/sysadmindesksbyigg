@@ -293,8 +293,9 @@ ${mainHtml}
 `;
 }
 
+const TRIAL = "ad-lockout";   // the ticket that needs no account (TRIAL in public/assets/app.js)
 const T = {
-  es: { crumbs: "Tickets para practicar", cta: "Practícalo gratis", ticket: "El ticket", from: "Lo abre", skills: "Qué practicas",
+  es: { crumbs: "Tickets para practicar", cta: "Practícalo gratis", ctaTrial: "Practícalo gratis, sin cuenta", ticket: "El ticket", from: "Lo abre", skills: "Qué practicas",
     how: "Lo resuelves en una consola simulada (PowerShell, cmd o bash) con el directorio, el inventario y la ficha del ticket. Se corrige por el estado del sistema, no por una plantilla: tapar el síntoma no basta. Al cerrar escribes la nota de trabajo (causa, cambio, comprobación y seguimiento) y recibes la puntuación.",
     howCase: "Es un caso de decisión: en vez de una consola de sistema tienes un expediente con documentos, partes interesadas a las que preguntar y varias opciones con su coste, su riesgo y su plazo. Decides, compruebas la decisión frente a los requisitos y la justificas en la nota para dirección (decisión, requisito que la decide, coste, riesgos, plan B y fechas), que es lo que se puntúa.",
     guideH: "Guía relacionada", guide: (a) => `¿Quieres repasar el tema antes? Lee la ${a} en inigogonzalezgarcia.github.io, que explica lo que practicas en este ticket.`, guideA: "guía paso a paso",
@@ -303,7 +304,7 @@ const T = {
     idxH1: "Tickets para practicar soporte IT", idxLead: () => `${Cap(words(N(), "es"))} tickets de una mesa de soporte de una empresa ficticia, ordenados por puesto: de becario/a a CIO. Cada uno se resuelve en el navegador, gratis, con una consola simulada o, desde arquitectura, con un expediente de decisión, y se cierra con una nota puntuada.`,
     roleH: "Por puesto", techH: "Por tecnología", allN: (n) => `Ver los ${n} tickets →`, idxMore: (a, b, c) => `¿Cómo funciona? Lo tienes en ${a}, la ${b} y las ${c}.`, famH: "Por familia",
     famLevel: (c) => ["Becario", "N1", "N1 sénior / N2", "N2 / junior", "Sysadmin", "Infra / Cloud", "DevOps / SRE", "Arquitectura", "Responsable de IT", "Dirección de IT", "CIO"][c] || "", famMore: "Todos los tickets", about: "qué es SysAdmin Desks", help: "ayuda", faq: "preguntas frecuentes", start: "Empieza gratis" },
-  en: { crumbs: "Tickets to practise", cta: "Practise it free", ticket: "The ticket", from: "Opened by", skills: "What you practise",
+  en: { crumbs: "Tickets to practise", cta: "Practise it free", ctaTrial: "Practise it free, no account", ticket: "The ticket", from: "Opened by", skills: "What you practise",
     how: "You solve it in a simulated console (PowerShell, cmd or bash) with the directory, the inventory and the ticket page. It is checked against the state of the system, not a template: hiding the symptom is not enough. When you close it you write the work note (cause, change, check and follow-up) and get your score.",
     howCase: "It is a decision case: instead of a system console you have a case file with documents, stakeholders to ask and several options with their cost, risk and time. You decide, check the decision against the requirements and justify it in the note for management (the decision, the requirement that decides it, cost, risks, plan B and dates), which is what gets scored.",
     guideH: "Related guide", guide: (a) => `Want to brush up first? Read the ${a} on inigogonzalezgarcia.github.io, which explains what you practise on this ticket.`, guideA: "step-by-step guide",
@@ -548,7 +549,7 @@ ${h1(esc(seo.h1 || tx(sc.title, lang)), lang === "en" && !other)}
   <li>${esc(t.prio(sc.ticket.priority))}</li>
   <li>${esc(t.mins(sc.minutes))}</li>
 </ul>
-<p class="tk-cta"><a class="btn tk-btn" href="${cta}">${t.cta}</a></p>${other ? "\n" + OTHER[lang](sc) : ""}
+<p class="tk-cta"><a class="btn tk-btn" href="${cta}">${sc.id === TRIAL ? t.ctaTrial : t.cta}</a></p>${other ? "\n" + OTHER[lang](sc) : ""}
 
 <h2>${t.ticket}</h2>
 <figure class="tk-ticket">
@@ -568,7 +569,7 @@ ${sc.guide ? `
 ` : ""}
 <h2>${t.relH}</h2>
 ${relatedList(sc, lang)}
-<p class="tk-cta"><a class="btn tk-btn" href="${cta}">${t.cta}</a> <a href="/tickets/">${t.all}</a></p>
+<p class="tk-cta"><a class="btn tk-btn" href="${cta}">${sc.id === TRIAL ? t.ctaTrial : t.cta}</a> <a href="/tickets/">${t.all}</a></p>
 <p class="fine">${esc(t.fiction)}</p>
 </article>`;
 }
