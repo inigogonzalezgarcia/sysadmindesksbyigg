@@ -406,10 +406,10 @@ export const TICKET_SEO = {
         "Understand the sign-on system values.", "Enable a profile safely."] },
   },
   "sap-printer-sap": {
-    es: { title: "SAP no imprime: soporte desde IT", desc: "Practica cómo ver por qué SAP no imprime albaranes con las órdenes de spool, el dispositivo de salida y la cola de Windows y documentarlo en el ticket.",
+    es: { title: "SAP no imprime albaranes: spool y cola de Windows", desc: "Practica cómo ver por qué SAP no imprime albaranes con las órdenes de spool, el dispositivo de salida y la cola de Windows y documentarlo en el ticket.",
       skills: ["Leer las órdenes de spool de SAP y su registro.", "Entender un dispositivo de salida de SAP.",
         "Comprobar la cola y el servicio en el servidor de impresión con PowerShell.", "Pedir a Basis el cambio justo."] },
-    en: { title: "SAP will not print: support from IT", desc: "Practise how to find why SAP won't print delivery notes from spool requests, the output device and the Windows print queue, and document it in the ticket.",
+    en: { title: "SAP won't print delivery notes: spool and Windows queue", desc: "Practise how to find why SAP won't print delivery notes from spool requests, the output device and the Windows print queue, and document it in the ticket.",
       skills: ["Read SAP spool requests and their log.", "Understand an SAP output device.",
         "Check the queue and the service on the print server with PowerShell.", "Ask Basis for exactly the right change."] },
   },
@@ -534,10 +534,10 @@ export const TICKET_SEO = {
         "Change and save a VLAN's configuration.", "Check it on the switch and in a room."] },
   },
   "tape-backup-unreadable": {
-    es: { title: "Copia en cinta que no se puede leer", desc: "Practica cómo recuperar un archivo de una cinta LTO que da errores de lectura, arreglar la rotación y documentarlo en el ticket.",
+    es: { title: "Cinta LTO con errores de lectura: recuperar la copia", desc: "Practica cómo recuperar un archivo de una cinta LTO con errores de lectura con mtx y tar, corregir la rotación GFS y documentarlo en el ticket.",
       skills: ["Manejar una librería de cintas con mtx y leer una cinta con tar.", "Leer las alertas de una unidad de cinta.",
         "Restaurar un archivo sin pisar el actual.", "Añadir una comprobación a la copia semanal."] },
-    en: { title: "A backup tape that cannot be read", desc: "Practise how to restore a file from an LTO tape that gives read errors, fix the rotation and document it in the ticket.",
+    en: { title: "LTO tape with read errors: restore the backup", desc: "Practise how to restore a file from an LTO tape with read errors using mtx and tar, fix the GFS rotation and document it in the ticket.",
       skills: ["Drive a tape library with mtx and read a tape with tar.", "Read a tape drive's alerts.",
         "Restore a file without overwriting the current one.", "Add a check to the weekly backup."] },
   },
@@ -1270,9 +1270,9 @@ export const TICKET_SEO = {
       skills: ["Read a multi-site IT scorecard.", "Look for causes before culprits.", "Set out a 90-day plan with KPIs.", "Use each division's own budget."] },
   },
   "global-admins-governance": {
-    es: { title: "Caso de decisión: gobierno de los administradores globales", desc: "Practica cómo ordenar los administradores globales de un tenant de Microsoft 365 con proveedores y cuentas de emergencia, y documentarlo en el ticket.",
+    es: { title: "Microsoft 365: demasiados administradores globales", desc: "Practica cómo ordenar los administradores globales de un tenant de Microsoft 365 con proveedores y cuentas de emergencia, y documentarlo en el ticket.",
       skills: ["Revisar quién tiene roles privilegiados y para qué.", "Pensar el mínimo privilegio por equipo.", "Planificar un cambio de roles por fases sin cortar el soporte.", "Preparar una revisión de accesos para una auditoría."] },
-    en: { title: "Decision case: governing the Global Administrators", desc: "Practise how to sort out the Global Administrators of a Microsoft 365 tenant with suppliers and emergency accounts, and document it in the ticket.",
+    en: { title: "Microsoft 365: too many Global Administrators", desc: "Practise how to sort out the Global Administrators of a Microsoft 365 tenant with suppliers and emergency accounts, and document it in the ticket.",
       skills: ["Review who holds privileged roles and why.", "Think about least privilege per team.", "Plan a role change by phases without stopping support.", "Prepare an access review for an audit."] },
   },
   "erp-renew-or-saas": {

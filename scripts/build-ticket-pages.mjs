@@ -50,7 +50,7 @@ const jsonld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj
 // the static pages: Spanish title and description (the default visible language), English title for doc.js
 export const STATIC = {
   "index.html": { path: "/", title: "SysAdmin Desks · simulador gratuito de soporte IT", titleEn: "SysAdmin Desks · free IT support simulator",
-    desc: `SysAdmin Desks (SysDesks): practica soporte IT gratis en el navegador con ${N()} tickets de Active Directory, Microsoft 365, redes, RMA, Linux y SQL Server.` },
+    desc: `SysAdmin Desks: practica soporte IT gratis en el navegador con ${N()} tickets de Active Directory, Microsoft 365, redes, RMA, Linux y SQL Server.` },
   "help.html": { path: "/help", title: "Ayuda · cómo practicar soporte IT en SysAdmin Desks", titleEn: "Help · how to practise IT support on SysAdmin Desks",
     desc: "Cómo funciona SysAdmin Desks: empezar, resolver un ticket de principio a fin, el SLA, la puntuación, la consola, el directorio y qué hacer si algo falla." },
   "terms.html": { path: "/terms", title: "Términos de uso · SysAdmin Desks by IGG", titleEn: "Terms of use · SysAdmin Desks by IGG",
@@ -58,9 +58,9 @@ export const STATIC = {
   "privacy.html": { path: "/privacy", title: "Política de privacidad · SysAdmin Desks by IGG", titleEn: "Privacy policy · SysAdmin Desks by IGG",
     desc: "Política de privacidad de SysAdmin Desks by IGG: qué datos se guardan, para qué, durante cuánto tiempo y cuáles son tus derechos." },
   "about.html": { path: "/about", title: "Qué es SysAdmin Desks · simulador de soporte IT gratis", titleEn: "What SysAdmin Desks is · free IT support simulator",
-    desc: "SysAdmin Desks (SysDesks), simulador gratuito de soporte IT en el navegador: qué es, para quién, cómo se corrige cada ticket. Sin instalar nada." },
+    desc: "SysAdmin Desks, simulador gratuito de soporte IT en el navegador: qué es, para quién, cómo se corrige cada ticket. Sin instalar nada." },
   "faq.html": { path: "/faq", title: "Preguntas frecuentes · SysAdmin Desks, simulador soporte IT", titleEn: "FAQ · SysAdmin Desks, the IT support simulator",
-    desc: "¿Es gratis? ¿Qué tickets hay? ¿Se guarda el progreso? Respuestas sobre SysAdmin Desks (SysDesks), el simulador de soporte IT para practicar help desk." },
+    desc: "¿Es gratis? ¿Qué tickets hay? ¿Se guarda el progreso? Respuestas sobre SysAdmin Desks, el simulador de soporte IT para practicar help desk." },
 };
 const TICKETS_INDEX = { path: "/tickets/", title: "Tickets para practicar soporte IT · SysAdmin Desks", titleEn: "Tickets to practise IT support · SysAdmin Desks",
   desc: `Los ${N()} tickets de SysAdmin Desks para practicar soporte IT gratis: Active Directory, Microsoft 365, Exchange, Intune, Linux, SQL Server, redes y RMA.` };
@@ -128,16 +128,16 @@ export function faqItems(html) {
 }
 
 function webApp() {
-  return { "@context": "https://schema.org", "@type": "WebApplication", name: "SysAdmin Desks by IGG", alternateName: ["SysDesks", "SysDesks IT simulator"], url: SITE + "/",
+  return { "@context": "https://schema.org", "@type": "WebApplication", name: "SysAdmin Desks by IGG", alternateName: ["SysAdmin Desks", "SysAdmin Desks IT support simulator"], url: SITE + "/",
     applicationCategory: "EducationalApplication", operatingSystem: "Web browser", inLanguage: ["es", "en"], isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     author: { "@type": "Person", name: "Iñigo González García", url: "https://inigogonzalezgarcia.github.io/" },
     image: SITE + "/assets/og.png",
     description: STATIC["index.html"].desc };
 }
-// the site's name for Google (site names and the short brand people search, «SysDesks»)
+// the site's name for Google (site names): always «SysAdmin Desks»
 function webSite() {
-  return { "@context": "https://schema.org", "@type": "WebSite", name: "SysAdmin Desks", alternateName: ["SysDesks", "SysAdmin Desks by IGG"], url: SITE + "/" };
+  return { "@context": "https://schema.org", "@type": "WebSite", name: "SysAdmin Desks", alternateName: ["SysAdmin Desks by IGG"], url: SITE + "/" };
 }
 // home → page trail for the static pages and the ticket index
 function crumbs2(name, path) {
@@ -582,7 +582,7 @@ function indexArticle(lang) {
   const t = T[lang];
   const art = lang === "es" ? '<article class="es" lang="es">' : '<article class="en" lang="en" id="en">';
   const group = (c) => '<ul class="tk-list">\n' + roleDesks(c).map((sc) =>
-    `  <li><a href="${ticketPath(sc)}">${esc(tx(sc.title, lang))}</a> <span class="tk-tag">${esc(tx(sc.topic, lang))} · ${esc(sc.ticket.priority)}</span></li>`).join("\n") + "\n</ul>";
+    `  <li><a href="${lang === "en" && hasEn(sc.id) ? enTicketPath(sc) : ticketPath(sc)}">${esc(tx(sc.title, lang))}</a> <span class="tk-tag">${esc(tx(sc.topic, lang))} · ${esc(sc.ticket.priority)}</span></li>`).join("\n") + "\n</ul>";
   return `${art}
 ${h1(t.idxH1, lang === "en")}
 <p class="lead-p">${esc(t.idxLead())}</p>${lang === "es" ? "\n" + enLinks() : ""}
@@ -618,7 +618,7 @@ ${h1(esc(f[lang].title.replace(/ · .*$/, "")), lang === "en")}
 <p class="lead-p">${esc(f[lang].intro)}</p>
 ${famNav(lang, f)}
 <ul class="tk-list">
-${desks.map((sc) => `  <li><a href="${ticketPath(sc)}">${esc(tx(sc.title, lang))}</a> <span class="tk-tag">${esc(t.famLevel(sc.career ?? 0))} · ${esc(tx(sc.topic, lang))}</span></li>`).join("\n")}
+${desks.map((sc) => `  <li><a href="${lang === "en" && hasEn(sc.id) ? enTicketPath(sc) : ticketPath(sc)}">${esc(tx(sc.title, lang))}</a> <span class="tk-tag">${esc(t.famLevel(sc.career ?? 0))} · ${esc(tx(sc.topic, lang))}</span></li>`).join("\n")}
 </ul>
 <p class="tk-cta"><a class="btn tk-btn" href="/?lang=${lang}#/register">${t.start}</a> <a href="/tickets/">${t.famMore}</a></p>
 <p class="fine">${esc(t.fiction)}</p>

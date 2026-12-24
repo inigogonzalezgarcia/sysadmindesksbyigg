@@ -48,9 +48,9 @@ test("every public page: Spanish title and description, canonical, Open Graph an
 test("JSON-LD: WebApplication on the home page, FAQPage with exactly the visible Spanish FAQ", () => {
   const [site, app] = jsonLd(read("index.html"));
   assert.equal(site["@type"], "WebSite");
-  assert.deepEqual(site.alternateName, ["SysDesks", "SysAdmin Desks by IGG"], "the short brand people search");
+  assert.deepEqual(site.alternateName, ["SysAdmin Desks by IGG"]);
   assert.equal(app["@type"], "WebApplication");
-  assert.ok(app.alternateName.includes("SysDesks"));
+  assert.ok(app.alternateName.includes("SysAdmin Desks"));
   assert.equal(app.applicationCategory, "EducationalApplication");
   assert.deepEqual(app.inLanguage, ["es", "en"]);
   assert.equal(app.offers.price, "0");
