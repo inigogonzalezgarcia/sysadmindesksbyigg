@@ -9,7 +9,7 @@ export const TICKET_SEO = {
     es: { title: "Cuenta AD bloqueada cada mañana (evento 4740)", desc: "Practica cómo investigar una cuenta de AD bloqueada cada mañana, leer los eventos 4740 con Get-WinEvent para hallar el equipo y documentarlo en el ticket.",
       skills: ["Revisar el estado de una cuenta de Active Directory (LockedOut, intentos fallidos) con Get-ADUser y PowerShell (RSAT).", "Leer los eventos de bloqueo (ID 4740) en los controladores de dominio con Get-WinEvent para localizar el equipo de origen.",
         "Distinguir entre desbloquear la cuenta y quitar lo que la bloquea.", "Comprobar que la cuenta sigue desbloqueada antes de cerrar."] },
-    en: { title: "AD account locks every morning (event 4740)", desc: "Practise how to investigate an AD account that locks every morning, read event ID 4740 with Get-WinEvent to find the source and document it in the ticket.",
+    en: { title: "AD account keeps locking out (event 4740)", desc: "Practise how to trace an AD account that keeps locking out every morning, find the source PC in event ID 4740 with Get-WinEvent and document it.",
       skills: ["Check the state of an Active Directory account (LockedOut, bad password count) with Get-ADUser and PowerShell (RSAT).", "Read the lockout events (ID 4740) on the domain controllers with Get-WinEvent to find the source computer.",
         "Tell unlocking the account apart from removing what locks it.", "Check that the account stays unlocked before closing."] },
   },
@@ -119,7 +119,7 @@ export const TICKET_SEO = {
     es: { title: "Citrix Workspace: app stuck on Starting", desc: "Practica gratis: el CRM en Citrix Workspace se queda en «Iniciando...» (Starting...) para un solo usuario. Revisa sus sesiones con PowerShell de Citrix.",
       skills: ["Buscar las sesiones de un usuario en Citrix Virtual Apps and Desktops.", "Trabajar desde el Delivery Controller con PowerShell de Citrix.",
         "Entender por qué afecta a un usuario y no a sus compañeros.", "Comprobar que el usuario vuelve a abrir el CRM."] },
-    en: { desc: "Free practice: the CRM in Citrix Workspace stays on Starting... for one user only. Check their sessions with Citrix PowerShell and document it.",
+    en: { title: "Citrix Workspace app stuck on 'Starting...'", desc: "Practise how to fix a Citrix Workspace app stuck on Starting... for one user: find the hung session with Citrix PowerShell, log it off and document it.",
       skills: ["Find a user's sessions in Citrix Virtual Apps and Desktops.", "Work from the Delivery Controller with Citrix PowerShell.",
         "Understand why it affects one user and not their colleagues.", "Check that the user can open the CRM again."] },
   },
@@ -398,7 +398,7 @@ export const TICKET_SEO = {
         "Balance the count without manual adjustments.", "Explain to the shift what to do next time."] },
   },
   "as400-user-disabled": {
-    es: { title: "AS400 (IBM i): perfil de usuario deshabilitado", h1: "Un usuario del AS400 (IBM i) dice «perfil deshabilitado»", desc: "Practica cómo devolver el acceso a un usuario del AS400 (IBM i) con el perfil deshabilitado: averiguar el motivo, reactivarlo y documentarlo en el ticket.",
+    es: { title: "AS400 (IBM i): perfil de usuario deshabilitado", h1: "Un usuario del AS400 (IBM i) dice «perfil deshabilitado»", desc: "Practica gratis: un usuario del AS400 (IBM i) no entra porque su perfil está deshabilitado. Mira el motivo con DSPMSG, reactívalo y documéntalo.",
       skills: ["Consultar un perfil de usuario de IBM i con mandatos CL.", "Leer los mensajes del operador del sistema.",
         "Entender los valores del sistema de inicio de sesión.", "Habilitar un perfil de forma segura."] },
     en: { title: "AS400 (IBM i): user profile disabled", h1: "An AS400 (IBM i) user gets 'profile disabled'", desc: "Practise how to restore access for an AS400 (IBM i) user with a disabled profile: find the cause, re-enable it safely and document it in the ticket.",
@@ -810,7 +810,7 @@ export const TICKET_SEO = {
   "nginx-502": {
     es: { title: "Nginx: 502 Bad Gateway en un portal interno", desc: "Practica cómo diagnosticar un 502 Bad Gateway de Nginx como proxy inverso, corregirlo y documentarlo en el ticket.",
       skills: ["Leer el registro de errores de Nginx.", "Ver en qué puerto escucha la aplicación.", "Probar la configuración antes de recargar.", "Comprobar desde el servidor y con el usuario."] },
-    en: { title: "Nginx: 502 Bad Gateway on an internal portal", desc: "Practise how to diagnose a 502 Bad Gateway from Nginx as a reverse proxy, fix it and document it in the ticket.",
+    en: { title: "502 Bad Gateway in Nginx after an app update", desc: "Practise how to fix a 502 Bad Gateway behind Nginx: read the error log, check the upstream port with ss and curl, correct proxy_pass and document it.",
       skills: ["Read Nginx's error log.", "See which port the application listens on.", "Test the configuration before reloading.", "Check from the server and with the user."] },
   },
   "iis-503": {

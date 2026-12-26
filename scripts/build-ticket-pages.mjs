@@ -58,7 +58,7 @@ export const STATIC = {
   "privacy.html": { path: "/privacy", title: "Política de privacidad · SysAdmin Desks by IGG", titleEn: "Privacy policy · SysAdmin Desks by IGG",
     desc: "Política de privacidad de SysAdmin Desks by IGG: qué datos se guardan, para qué, durante cuánto tiempo y cuáles son tus derechos." },
   "about.html": { path: "/about", title: "Qué es SysAdmin Desks · simulador de soporte IT gratis", titleEn: "What SysAdmin Desks is · free IT support simulator",
-    desc: "SysAdmin Desks, simulador gratuito de soporte IT en el navegador: qué es, para quién, cómo se corrige cada ticket. Sin instalar nada." },
+    desc: "SysAdmin Desks es un simulador gratuito de soporte IT en el navegador: practica tickets reales de helpdesk y sistemas, de becario a CIO, sin instalar nada." },
   "faq.html": { path: "/faq", title: "Preguntas frecuentes · SysAdmin Desks, simulador soporte IT", titleEn: "FAQ · SysAdmin Desks, the IT support simulator",
     desc: "¿Es gratis? ¿Qué tickets hay? ¿Se guarda el progreso? Respuestas sobre SysAdmin Desks, el simulador de soporte IT para practicar help desk." },
 };
@@ -70,7 +70,7 @@ export const ticketPath = (sc) => "/tickets/" + sc.id;
 // a pilot with the tickets people search for in English most (Search Console, late Nov 2026); the rest once it works
 export const EN_TICKETS = ["vpn-anyconnect", "android-work-profile", "print-queue", "citrix-session", "ps-ad-weekly-report",
   "ad-lockout", "sap-printer-sap", "as400-user-disabled", "zabbix-agent-unreachable", "ps-inventory-csv",
-  "esxi-not-responding", "aruba-voice-vlan", "vmware-host-maint"];
+  "esxi-not-responding", "aruba-voice-vlan", "vmware-host-maint", "nginx-502"];
 export const enTicketPath = (sc) => "/en/tickets/" + sc.id;
 const hasEn = (id) => EN_TICKETS.includes(id);
 // <title> of a ticket page: the SEO title of the desk if it has one (the words people search), else the ticket title;

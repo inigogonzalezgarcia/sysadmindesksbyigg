@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sysadmindesksbyigg.pages.dev/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/about</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/about</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/help</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/equipos</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/faq</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/active-directory</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/windows-server</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/microsoft-365</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/intune-endpoint</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/linux-devops</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/linux-devops</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/virtualisation-backup-databases</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/networking</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/hardware-servers</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/architecture</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ad-lockout</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ad-lockout</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/dns-intranet</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/disk-full</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/print-queue</loc><lastmod>2026-12-10</lastmod></url>
@@ -28,7 +28,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/veeam-job</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/mecm-app</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/rhel-var-full</loc><lastmod>2026-11-14</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/citrix-session</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/citrix-session</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ca-blocked</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sso-saml</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/linux-sssd</loc><lastmod>2026-11-14</lastmod></url>
@@ -63,7 +63,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sharepoint-shared-everyone</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/pos-kitchen-printer</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/cashdro-close-mismatch</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/as400-user-disabled</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/as400-user-disabled</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sap-printer-sap</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/crestron-room-teams</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/store-4g-failover</loc><lastmod>2026-11-13</lastmod></url>
@@ -125,11 +125,11 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/python-report-fails</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/gpo-ntlm-pilot</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/defender-asr-block</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/nginx-502</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/iis-503</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/wordpress-plugin-down</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/nginx-502</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/iis-503</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/wordpress-plugin-down</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/gmsa-service-fails</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/iis-first-request-slow</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/iis-first-request-slow</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/db-restore-test</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/mysql-slow-queries</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ps-remoting-double-hop</loc><lastmod>2026-11-13</lastmod></url>
@@ -153,7 +153,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/sentinel-impossible-travel</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/azmon-agent-silent</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/cyberark-cpm-fails</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/openshift-route-503</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/openshift-route-503</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/voice-line-bank</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/rabbitmq-queue-growing</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/es-read-only</loc><lastmod>2026-11-13</lastmod></url>
@@ -164,7 +164,7 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/pfsense-carp-failover</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/redfish-firmware</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/powerchute-shutdown</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/nginx-balancer-sticky</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/nginx-balancer-sticky</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/grafana-site-panel</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/fleet-agent-offline</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/splunk-source-missing</loc><lastmod>2026-11-13</lastmod></url>
@@ -172,11 +172,11 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/aws-no-share</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/graph-429-report</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/cloudpc-no-connect</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/k8s-crashloop</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/k8s-crashloop</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/terraform-drift</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/ansible-patch-fails</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/jenkins-pipeline-red</loc><lastmod>2026-11-13</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/grafana-slo-budget</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/grafana-slo-budget</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/gpu-xid-errors</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/crypto-mining</loc><lastmod>2026-11-13</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/tickets/dr-erp-rto</loc><lastmod>2026-11-13</lastmod></url>
@@ -215,14 +215,15 @@
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/vpn-anyconnect</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/android-work-profile</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/print-queue</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/citrix-session</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/citrix-session</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/ps-ad-weekly-report</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/ad-lockout</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/ad-lockout</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/sap-printer-sap</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/as400-user-disabled</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/zabbix-agent-unreachable</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/ps-inventory-csv</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/esxi-not-responding</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/esxi-not-responding</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/aruba-voice-vlan</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/vmware-host-maint</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://sysadmindesksbyigg.pages.dev/en/tickets/nginx-502</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>
